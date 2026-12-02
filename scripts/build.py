@@ -302,6 +302,11 @@ RT = [("score", "Индекс интеллекта", [("score", "")],
 VALUE_NOTE = "Стоимость одной задачи из рейтинга — по тарифам подписки или по ценам API."
 
 
+DL_ICON = ('<svg class="dli" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'
+           '<path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1z"/>'
+           '<path fill="currentColor" d="M4 15a1 1 0 0 1 1 1v3h14v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></svg>')
+
+
 def rating_tabs(data, value=False):
     rows = data.get("bench") or []
     has = lambda k: k == "score" or sum(1 for m in rows if m.get(k) is not None) >= 5
@@ -317,10 +322,7 @@ def rating_tabs(data, value=False):
     out = [f'<div class="rt" data-colors="{colors}"><div class="rt-tabs">']
     for n, (i, t, subs, note) in enumerate(tabs):
         out.append(f'<button type="button" data-rt="{i}" data-note="{html.escape(T(note))}"{" class=on" if n == 0 else ""}>{T(t)}</button>')
-    dl = ('<svg class="dli" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'
-          '<path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1z"/>'
-          '<path fill="currentColor" d="M4 15a1 1 0 0 1 1 1v3h14v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></svg>')
-    out.append(f'<button type="button" class="rt-dl" title="{T("Скачать изображение с указанием источника")}">{dl}{T("Скачать изображение")}</button></div>')
+    out.append(f'<button type="button" class="rt-dl" title="{T("Скачать изображение с указанием источника")}">{DL_ICON}{T("Скачать изображение")}</button></div>')
     for i, t, subs, note in tabs:
         if len(subs) > 1:
             out.append(f'<div class="rt-subs" data-for="{i}" hidden>' + "".join(
@@ -394,6 +396,8 @@ def render(lang):
     sub_tabs, sub_panels = subscriptions(data)
     cmp_html = compare(data)
     body = (body.replace("{RATING_TABS}", rating_tabs(data, bool(cmp_html))).replace("{SUBS_TABS}", sub_tabs)
+            # shown by script.js only on the tabs that hold a table
+            .replace("{SUBS_DL}", f'<button type="button" class="pl-dl" hidden title="{T("Скачать изображение с указанием источника")}">{DL_ICON}{T("Скачать изображение")}</button>')
             .replace("{SUBS_PANELS}", sub_panels).replace("{COMPARE}", cmp_html).replace("{CHART_N}", str(count))
             .replace("{CHART_BARS}", bars).replace("{CHART_GRID}", grid).replace("{CHART_LEGEND}", legend).replace("{CHART_DATE}", date))
 

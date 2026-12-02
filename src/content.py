@@ -220,7 +220,7 @@ privacy = '<div class="grid">' + "".join(f'<div class="card"><b>{logo(a)}{a}</b>
 llm += h3("Тарифы и лимиты", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "
           "он сопоставим по цене с личным, а данные остаются под контролем компании.")
 llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="on">' + T("Типы тарифов") + '</button>{SUBS_TABS}'
-        '<button type="button">' + T("Отключение обучения") + '</button></div>'
+        '<button type="button">' + T("Отключение обучения") + '</button>{SUBS_DL}</div>'
         f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}" + f'<div class="pl-panel" hidden>{privacy}</div></div>')
 others = grid([
     ("DeepSeek", f"Сильная китайская модель {model('DeepSeek', 'DeepSeek V4.1 Flash')}. Бесплатный чат, веса можно скачать и запустить у себя.", "https://chat.deepseek.com", "открытые веса"),

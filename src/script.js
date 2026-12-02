@@ -458,10 +458,10 @@ function ratingSvg(list, caption, pct, colors, desc){
   return svg;
 }
 
-function framed(svg, title, desc, foot){
+function framed(svg, title, desc, foot, by){
   // Put the title, the description and the credit above a chart that is already drawn as SVG.
   var box = svg.viewBox.baseVal, w = box && box.width || svg.clientWidth, h = box && box.height || svg.clientHeight;
-  var p = 24, lines = wrapText(desc, Math.floor(w / 7.1), 3), cr = credit(desc);
+  var p = 24, lines = wrapText(desc, Math.floor(w / 7.1), 3), cr = by || credit(desc);
   var side = title.length * 11.5 + cr.length * 6.3 + 40 < w;   // the credit fits on the title line
   var feet = wrapText(foot, Math.floor(w / 7.4), 3);
   var head = 44 + (lines.length ? lines.length * 17 + 12 : 0) + (side ? 0 : 18), W = w + p * 2;
@@ -482,6 +482,65 @@ function framed(svg, title, desc, foot){
   if(side) svgText(out, W - p, 34, cr, {size:12, fill:"#9a9aa6", anchor:"end"});
   else svgText(out, p, 56 + lines.length * 17, cr, {size:12, fill:"#9a9aa6"});
   return out;
+}
+
+// Any CSS colour as plain rgb(), or null when it is transparent: the picture is drawn outside the page's styles.
+var inkCtx;
+function solid(c){
+  inkCtx = inkCtx || document.createElement("canvas").getContext("2d");
+  inkCtx.clearRect(0, 0, 1, 1); inkCtx.fillStyle = "#000"; inkCtx.fillStyle = c; inkCtx.fillRect(0, 0, 1, 1);
+  var d = inkCtx.getImageData(0, 0, 1, 1).data;
+  return d[3] ? "rgb("+d[0]+","+d[1]+","+d[2]+")" : null;
+}
+
+// A table redrawn as SVG for the picture. A copy is laid out off-screen in the .pl-shot look,
+// then every background, rule, logo and line of text is drawn where the browser put it.
+function tableSvg(table){
+  var host = document.createElement("div");
+  host.className = "pl-shot";
+  host.appendChild(table.cloneNode(true));
+  document.getElementById("eyai").appendChild(host);
+  var copy = host.firstChild, o = copy.getBoundingClientRect(), W = Math.ceil(o.width), H = Math.ceil(o.height);
+  var svg = el("svg", {xmlns:NS, width:W, height:H, viewBox:"0 0 "+W+" "+H});
+  var all = copy.querySelectorAll("*"), i, e, cs, r, c;
+  for(i=0;i<all.length;i++){
+    e = all[i]; cs = getComputedStyle(e); r = e.getBoundingClientRect();
+    if(!r.width || !r.height) continue;
+    if(e.tagName === "IMG"){ el("image", {href:e.src, x:r.left-o.left, y:r.top-o.top, width:r.width, height:r.height}, svg); continue; }
+    if((c = solid(cs.backgroundColor))) el("rect", {x:r.left-o.left, y:r.top-o.top, width:r.width, height:r.height, fill:c}, svg);
+    if((e.tagName === "TD" || e.tagName === "TH") && parseFloat(cs.borderBottomWidth) > 0 && (c = solid(cs.borderBottomColor)))
+      el("line", {x1:r.left-o.left, x2:r.right-o.left, y1:r.bottom-o.top-0.5, y2:r.bottom-o.top-0.5, stroke:c}, svg);
+  }
+  var tw = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT, null), rg = document.createRange(), n;
+  while((n = tw.nextNode())){
+    var s = n.nodeValue, re = /\S+/g, m, lines = [];
+    cs = getComputedStyle(n.parentElement);
+    while((m = re.exec(s))){
+      rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      var parts = [[m.index, m[0].length]];
+      if(rg.getClientRects().length > 1){   // a word broken at a hyphen: one piece per character, regrouped by line below
+        parts = [];
+        for(var j=0;j<m[0].length;j++) parts.push([m.index + j, 1]);
+      }
+      parts.forEach(function(pt, j){
+        rg.setStart(n, pt[0]); rg.setEnd(n, pt[0] + pt[1]);
+        r = rg.getClientRects()[0];
+        if(!r || !r.width) return;
+        var last = lines[lines.length-1], bit = s.substr(pt[0], pt[1]);
+        if(last && Math.abs(last.top - r.top) < 3){ last.text += (j ? "" : " ") + bit; last.right = r.right; }
+        else lines.push({text:bit, left:r.left, right:r.right, top:r.top, h:r.height});
+      });
+    }
+    var fs = parseFloat(cs.fontSize), up = cs.textTransform === "uppercase";
+    lines.forEach(function(L){
+      // textLength pins each line to the width it had on the page, whatever font the picture falls back to.
+      el("text", {x:L.left-o.left, y:L.top-o.top+L.h/2+fs*0.355, "font-family":"Arial, sans-serif", "font-size":fs,
+        "font-weight":parseInt(cs.fontWeight, 10) >= 600 ? 700 : 400, fill:solid(cs.color) || "#1a1a24",
+        textLength:(L.right-L.left).toFixed(1), lengthAdjust:"spacingAndGlyphs"}, svg).textContent = up ? L.text.toUpperCase() : L.text;
+    });
+  }
+  host.parentNode.removeChild(host);
+  return svg;
 }
 
 function savePng(svg, name){
@@ -576,7 +635,7 @@ function initRating(){
     var b = e.target.closest ? e.target.closest("button") : null;
     if(!b) return;
     if(b.classList.contains("rt-dl")){
-      var busy = b.textContent;
+      var busy = b.innerHTML;   // keeps the icon
       b.textContent = S.preparing; b.disabled = true;
       var plot = value && !value.hidden ? value.querySelector(".cmp-plot svg") : null;
       var cn = plot && value.querySelector(".cmp-note");   // the open tab's own explanation, not the hover hint
@@ -584,7 +643,7 @@ function initRating(){
       var be = plot && value.querySelector(".cmp-best");
       var svg = plot ? framed(plot, S.valueTitle, desc, be ? be.textContent : "")
         : (shown ? ratingSvg(shown, cap.textContent, metric === "acc" || metric === "hall", colors, desc) : null);
-      var done = function(){ b.textContent = busy; b.disabled = false; };
+      var done = function(){ b.innerHTML = busy; b.disabled = false; };
       if(svg) savePng(svg, "ey-ai-guide-" + (plot ? "value" : metric) + ".png").then(done, done); else done();
       return;
     }
@@ -620,11 +679,24 @@ function initPlans(){
     if(box.getAttribute("data-on")) return;
     box.setAttribute("data-on", "1");
     var bar = box.querySelector(".pl-tabs");
+    var dl = bar.querySelector(".pl-dl");
     bar.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
       if(!b) return;
-      var btns = bar.querySelectorAll("button"), panels = box.querySelectorAll(":scope > .pl-panel"), k = Array.prototype.indexOf.call(btns, b);
-      for(var i=0;i<btns.length;i++){ btns[i].classList.toggle("on", i===k); panels[i].hidden = i!==k; }
+      var btns = bar.querySelectorAll("button:not(.pl-dl)"), panels = box.querySelectorAll(":scope > .pl-panel"), i;
+      if(b === dl){
+        // The open tab's table as a picture: its name on top, its footnote and the guide's credit around it.
+        for(i=0;i<btns.length;i++) if(btns[i].classList.contains("on")) break;
+        var table = panels[i] && panels[i].querySelector("table.pl"), cap = panels[i] && panels[i].querySelector(".src");
+        if(!table) return;
+        var busy = dl.innerHTML, done = function(){ dl.innerHTML = busy; dl.disabled = false; };
+        dl.textContent = S.preparing; dl.disabled = true;
+        savePng(framed(tableSvg(table), btns[i].textContent, "", cap ? cap.textContent : "", S.credit2), "ey-ai-guide-plans-" + i + ".png").then(done, done);
+        return;
+      }
+      var k = Array.prototype.indexOf.call(btns, b);
+      for(i=0;i<btns.length;i++){ btns[i].classList.toggle("on", i===k); panels[i].hidden = i!==k; }
+      if(dl) dl.hidden = !panels[k].querySelector("table.pl");
     });
   })(boxes[n]);
 }
