@@ -133,7 +133,8 @@ function niceStep(max){
 
 // Models nobody beats: no other model is both better on the metric and smarter.
 // Then the line is tidied into a ladder a reader can follow:
-// a point gives way when another model is smarter for at most a quarter more,
+// a point gives way when another model is smarter for at most a quarter more
+// (or at least five points smarter for at most half more),
 // and a model that cuts in for a single level between two levels of another model is skipped.
 function frontier(rows, k){
   var best = -1, out = [];
@@ -143,7 +144,8 @@ function frontier(rows, k){
   var kept = [];
   for(var i=out.length-1; i>=0; i--){
     var up = kept[0];
-    if(!up || up.family===out[i].family || out[i][k]*1.25 < up[k]) kept.unshift(out[i]);
+    var near = up && up.family!==out[i].family && (up[k] <= out[i][k]*1.25 || (up[k] <= out[i][k]*1.5 && up.score-out[i].score >= 5));
+    if(!near) kept.unshift(out[i]);
   }
   for(i=1; i<kept.length-1; i++){
     if(kept[i-1].family===kept[i+1].family && kept[i].family!==kept[i-1].family){ kept.splice(i, 1); i = Math.max(0, i-2); }
