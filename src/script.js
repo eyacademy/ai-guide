@@ -422,7 +422,6 @@ function ratingSvg(list, caption, pct, colors, desc){
   var max = (hi + lo) || 1, zero = M.t + ih * hi / max;
   var svg = el("svg", {xmlns:NS, width:W, height:H, viewBox:"0 0 "+W+" "+H});
   el("rect", {x:0, y:0, width:W, height:H, fill:"#fff"}, svg);
-  el("rect", {x:0.5, y:0.5, width:W - 1, height:H - 1, fill:"none", stroke:"#e1e1e6"}, svg);
   svgText(svg, M.l, 46, S.ratingTitle, {size:26, bold:true});
   lines.forEach(function(t, i){ svgText(svg, M.l, 74 + i * 18, t, {size:13, fill:"#747480"}); });
   svgText(svg, M.l, capY, caption, {size:13, fill:"#747480"});
@@ -456,7 +455,6 @@ function framed(svg, title, desc, foot){
   var H = head + h + (feet.length ? 24 + feet.length * 18 : 20);
   var out = el("svg", {xmlns:NS, width:Math.round(W), height:Math.round(H), viewBox:"0 0 "+W+" "+H});
   el("rect", {x:0, y:0, width:W, height:H, fill:"#fff"}, out);
-  el("rect", {x:0.5, y:0.5, width:W - 1, height:H - 1, fill:"none", stroke:"#e1e1e6"}, out);
   var st = el("style", {}, out);
   st.textContent = "text{font-family:Arial,sans-serif}.gl{stroke:#e1e1e6}.ax{fill:#747480;font-size:12px}" +
     ".ef{fill:#747480;font-size:10px}.lb{fill:#747480;font-size:12px}.lb.on{fill:#2e2e38;font-weight:700}" +
