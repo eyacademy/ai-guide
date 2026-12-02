@@ -66,7 +66,9 @@ def nice_step(top):
 
 def chart(data):
     models = data["models"][:30]
-    top = max(m["score"] for m in models)
+    best = max(m["score"] for m in models)
+    step = nice_step(best)
+    top = min(100, math.ceil(best * 1.03 / (step / 2)) * (step / 2))   # headroom above the tallest column, as in script.js
     bars, legend, seen = [], [], set()
     for i, m in enumerate(models, 1):
         c, creator = color(m["creator"]), html.escape(m["creator"])
@@ -77,8 +79,8 @@ def chart(data):
         if m["creator"] not in seen:
             seen.add(m["creator"])
             legend.append(f'<span><i style="background:{c}"></i>{creator}</span>')
-    step, grid, v = nice_step(top), [], 0.0
-    while v <= top + step / 2:                       # the page ships the scale; script.js redraws it per tab
+    grid, v = [], 0.0
+    while v <= best + step / 2 and v <= top:                       # the page ships the scale; script.js redraws it per tab
         if v:                                        # no line at zero: it would run into the logos
             grid.append(f'<i style="--g:{v / top * 100:.2f}%"><b>{v:g}</b></i>')
         v += step

@@ -381,6 +381,9 @@ function wrapText(text, perLine, maxLines){
 }
 
 // Values for the dotted scale behind the columns: a round step around the zero line.
+// Top of a column scale: the next half-step above the tallest column, so it never touches the edge.
+function scaleTop(v, step){ return v ? Math.ceil(v * 1.03 / (step / 2)) * (step / 2) : 0; }
+
 function scaleTicks(pos, neg){
   var step = niceStep(pos + neg) || 1, out = [];
   for(var v = -Math.ceil(neg / step) * step; v <= pos + step / 2; v += step) out.push(Math.round(v * 1e6) / 1e6);
@@ -527,7 +530,9 @@ function initRating(){
     // Zero line sits above the bottom when some values are negative; bars below it hang down.
     shown = list;
     var vals = list.map(function(m){ return m.v; }), pos = Math.max(0, Math.max.apply(0, vals)), neg = Math.max(0, -Math.min.apply(0, vals));
-    var pad = neg ? (pos + neg)*0.09 : 0, max = (pos + neg + pad) || 1, seen = {}, leg = [];
+    var hi = scaleTop(pos, niceStep(pos + neg) || 1);
+    if(pos <= 100 && hi > 100) hi = 100;
+    var pad = neg ? (pos + neg)*0.09 : 0, max = (hi + neg + pad) || 1, seen = {}, leg = [];
     ol.style.setProperty("--z", ((neg + pad)/max*100).toFixed(2)+"%");
     if(grid) grid.innerHTML = scaleTicks(pos, neg + pad).map(function(v){
       var y = ((neg + pad + v)/max*100);
