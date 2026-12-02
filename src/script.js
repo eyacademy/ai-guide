@@ -132,12 +132,23 @@ function niceStep(max){
 }
 
 // Models nobody beats: no other model is both better on the metric and smarter.
+// Then the line is tidied into a ladder a reader can follow:
+// a point gives way when another model is smarter for at most a quarter more,
+// and a model that cuts in for a single level between two levels of another model is skipped.
 function frontier(rows, k){
   var best = -1, out = [];
   rows.slice().sort(function(a,b){ return a[k]-b[k] || b.score-a.score; }).forEach(function(m){
     if(m.score>best){ best=m.score; out.push(m); }
   });
-  return out;
+  var kept = [];
+  for(var i=out.length-1; i>=0; i--){
+    var up = kept[0];
+    if(!up || up.family===out[i].family || out[i][k]*1.25 < up[k]) kept.unshift(out[i]);
+  }
+  for(i=1; i<kept.length-1; i++){
+    if(kept[i-1].family===kept[i+1].family && kept[i].family!==kept[i-1].family){ kept.splice(i, 1); i = Math.max(0, i-2); }
+  }
+  return kept;
 }
 
 function tipHtml(m, k){
