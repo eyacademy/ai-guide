@@ -168,7 +168,11 @@ function scatter(plot, rows, k, opt){
   rows = rows.filter(function(m){ return m[k]!=null; });
   if(!rows.length){ empty(plot, S.pick); return []; }
   var W = plot.clientWidth, H = Math.round(Math.max(300, Math.min(480, W*0.62)));
-  var M = {l:34, r:12, t:12, b:34}, iw = W-M.l-M.r, ih = H-M.t-M.b;
+  // Model names sit in a column right of the plot, each tied to the end of its line.
+  var fs = window.innerWidth<=600 ? 10.5 : 12, names = {};
+  rows.forEach(function(m){ names[m.family] = 1; });
+  var gut = Math.min(W*0.42, Math.max.apply(0, Object.keys(names).map(function(f){ return f.length; }))*fs*0.6 + 26);
+  var M = {l:34, r:Math.round(gut), t:12, b:34}, iw = W-M.l-M.r, ih = H-M.t-M.b;
   var pos = rows.map(function(m){ return m[k]; }).filter(function(v){ return v>0; });
   var zero = opt.log && pos.length<rows.length ? (pos.length ? Math.min.apply(0,pos) : 1)/4 : 0;
   var xv = function(m){ return m[k]>0 || !opt.log ? m[k] : zero; }, lab = opt.label || LABEL[k];
@@ -199,6 +203,7 @@ function scatter(plot, rows, k, opt){
   }
   el("text", {x:W-M.r, y:H-M.b-6, "text-anchor":"end", "class":"ax"}, svg).textContent = lab+" →";
   el("text", {x:M.l+6, y:M.t+14, "class":"ax"}, svg).textContent = S.axisY;
+  var leads = el("g", {}, svg);
   // Reasoning levels of one model share a thin line in its colour.
   var fams = {};
   rows.forEach(function(m){ (fams[m.family] = fams[m.family] || []).push(m); });
@@ -208,8 +213,7 @@ function scatter(plot, rows, k, opt){
   }
   var best = opt.pareto ? frontier(rows, k) : [];
   if(best.length>1) el("polyline", {points:best.map(function(m){ return X(xv(m))+","+Y(m.score); }).join(" "), fill:"none", stroke:"#2e2e38", "stroke-width":1.5, "stroke-linejoin":"round", "stroke-dasharray":"5 4"}, svg);
-  var pts = [], axw = lab.length*6.3+16, boxes = [{x:W-M.r-axw, y:H-M.b-20, w:axw, h:18}, {x:M.l, y:M.t, w:90, h:18}];
-  var labels = el("g", {}, svg), dots = el("g", {}, svg);
+  var pts = [], labels = el("g", {}, svg), dots = el("g", {}, svg);
   rows.forEach(function(m){
     var on = best.indexOf(m)>=0, p = {m:m, on:on, x:X(xv(m)), y:Y(m.score)};
     p.r = on ? 6.5 : 5;
@@ -218,18 +222,24 @@ function scatter(plot, rows, k, opt){
       : el("circle", {cx:p.x, cy:p.y, r:p.r, fill:m.c, stroke:"#fff", "stroke-width":1.5, "fill-opacity":on?1:0.5, "class":"pt"}, dots);
     pts.push(p);
   });
-  // One label per model, at its smartest level; best models first, skip overlaps.
-  var top = {};
-  pts.forEach(function(p){ var t = top[p.m.family]; if(!t || p.m.score>t.m.score) top[p.m.family] = p; });
-  pts.filter(function(p){ return top[p.m.family]===p || p.on; }).sort(function(a,b){ return b.on-a.on || b.m.score-a.m.score; }).forEach(function(p){
-    var text = p.on && fams[p.m.family].length>1 && p.m.effort ? p.m.family+" · "+p.m.effort : p.m.family;
-    var w = text.length*6.4+4, h = 14, right = p.x+10+w <= W-M.r;
-    var bx = {x: right ? p.x+9 : p.x-9-w, y: p.y-h/2, w:w, h:h};
-    var hit = boxes.some(function(b){ return bx.x<b.x+b.w && bx.x+bx.w>b.x && bx.y<b.y+b.h && bx.y+bx.h>b.y; }) ||
-              pts.some(function(q){ return q!==p && q.x>bx.x-4 && q.x<bx.x+bx.w+4 && q.y>bx.y-4 && q.y<bx.y+bx.h+4; });
-    if(hit || bx.x<M.l) return;
-    boxes.push(bx);
-    el("text", {x: right ? p.x+9 : p.x-9, y:p.y+4, "text-anchor": right?"start":"end", "class": p.on ? "lb on" : "lb"}, labels).textContent = text;
+  // One name per model, level with its smartest point; names that would collide slide apart.
+  var top = {}, onF = {};
+  pts.forEach(function(p){ var t = top[p.m.family]; if(!t || p.m.score>t.m.score) top[p.m.family] = p; if(p.on) onF[p.m.family] = 1; });
+  var lh = fs+3, yMin = M.t+5, yMax = H-M.b-2, room = Math.floor((yMax-yMin)/lh)+1;
+  var tags = Object.keys(top).map(function(f){ return top[f]; });
+  if(tags.length>room) tags = tags.sort(function(a,b){ return b.m.score-a.m.score; }).slice(0, room);
+  tags.sort(function(a,b){ return a.y-b.y || a.x-b.x; });
+  var ly = tags.map(function(p){ return Math.max(yMin, p.y); });
+  for(var i=1;i<ly.length;i++) ly[i] = Math.max(ly[i], ly[i-1]+lh);
+  if(ly.length && ly[ly.length-1]>yMax){
+    ly[ly.length-1] = yMax;
+    for(i=ly.length-2;i>=0;i--) ly[i] = Math.min(ly[i], ly[i+1]-lh);
+  }
+  var gx = W-M.r+12;
+  tags.forEach(function(p, i){
+    el("line", {x1:p.x, y1:p.y, x2:gx-3, y2:ly[i], stroke:p.m.c, "stroke-opacity":.3, "stroke-width":1}, leads);
+    el("circle", {cx:gx+3, cy:ly[i], r:3, fill:p.m.c}, labels);
+    el("text", {x:gx+10, y:ly[i]+fs/3, style:"font-size:"+fs+"px", "class": onF[p.m.family] ? "lb on" : "lb"}, labels).textContent = p.m.family;
   });
   plot.innerHTML = ""; plot.appendChild(svg);
   var cur = null;
