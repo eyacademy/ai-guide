@@ -25,5 +25,13 @@
 "microsoft":"microsoft-color.svg",
 "cohere":"cohere-color.svg",
 "baidu":"baidu-color.svg",
-"upstage":"upstage-color.svg"
+"upstage":"upstage-color.svg",
+"amazon":"aws-color.svg",
+"thinking machines":"sites/thinkingmachines.ai.png",
+"lg ai":"lg-color.svg",
+"liquid":"liquid.svg",
+"reflection":"reflection-color.svg",
+"multiverse":"sites/multiversecomputing.com.png",
+"mbzuai":"sites/mbzuai.ac.ae.png",
+"korea telecom":"sites/kt.com.png"
 }
