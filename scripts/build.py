@@ -206,6 +206,11 @@ def sub_ratios(data):
         for f in fams:
             if re.search(o["model"], f) and f not in out:
                 out[f] = {t: [o["ratio"], o["plan"]] for t in pt.get("tiers") or {}}
+    for o in pt.get("measured") or []:   # a measured share for one model line wins over the provider-wide estimate
+        for f in fams:
+            if re.search(o["model"], f):
+                was = out.get(f, {})
+                out[f] = {t: (list(o[t]) if o.get(t) else [None, (was.get(t) or [None, ""])[1]]) for t in pt.get("tiers") or {}}
     return out
 
 

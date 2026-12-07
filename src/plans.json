@@ -7,7 +7,7 @@
     "model — регулярное выражение для названия модели; берётся самая новая подходящая модель.",
     "model — регулярное выражение для названия модели; берётся самая новая подходящая. Если такой модели больше нет (например, линейку переименовали), берётся модель под номером rank среди моделей этого разработчика по силе — так таблица не ломается при новых названиях."
   ],
-  "as_of": "ноябрь 2026",
+  "as_of": "декабрь 2026",
   "base": {
     "model": "^Claude Opus",
     "fallback": "Claude Opus 5.5",
@@ -98,7 +98,7 @@
     {
       "name": "ChatGPT",
       "color": "#10a37f",
-      "budget": 240,
+      "budget": 195,
       "limit_label": "Лимит использования",
       "limit_note": "единый для всех моделей",
       "plans": [
@@ -149,7 +149,8 @@
           "fallback": "GPT-6 Astra",
           "role": "флагманская",
           "from": 1,
-          "rank": 1
+          "rank": 1,
+          "share": 0.79
         },
         {
           "model": "^GPT-[\\d.]+ Sol$",
@@ -182,31 +183,14 @@
     "_help": [
       "Цена задачи по подписке на графике «Интеллект и цена» = цена задачи по API × доля, которую составляет тариф от API-эквивалента.",
       "Для Claude и ChatGPT доля считается из providers выше: цена тарифа ÷ (budget × x × share). Тариф берётся первый, который стоит не меньше tiers.",
-      "Для остальных разработчиков доля задана вручную в others (собственные тарифы разработчиков, оценка на as_of). Модели без данных остаются по цене API."
+      "Для остальных разработчиков доля задана вручную в others (собственные тарифы разработчиков, оценка на as_of). Модели без данных остаются по цене API.",
+      "measured — замеренная доля для конкретной линейки (источник: mypriors.com / Real API Pricing, дата в as_of). Перекрывает расчёт из providers и others. basic/top: [доля от цены API, тариф]; null — модель в тариф не входит."
     ],
     "tiers": {
       "basic": 20,
       "top": 100
     },
     "others": [
-      {
-        "model": "^Gemini 4\\b",
-        "plan": "Google AI Pro",
-        "price": 19.99,
-        "ratio": 0.713
-      },
-      {
-        "model": "^Grok 4\\.6",
-        "plan": "SuperGrok Heavy",
-        "price": 300,
-        "ratio": 0.103
-      },
-      {
-        "model": "^Grok 4\\.7",
-        "plan": "SuperGrok Heavy",
-        "price": 300,
-        "ratio": 0.0928
-      },
       {
         "model": "^Kimi K3",
         "plan": "Kimi Pro",
@@ -242,6 +226,170 @@
         "plan": "GLM Coding Pro",
         "price": 79,
         "ratio": 0.104
+      }
+    ],
+    "measured": [
+      {
+        "model": "^Claude Fable 5\\.2$",
+        "basic": null,
+        "top": [
+          0.0316,
+          "Claude Max"
+        ]
+      },
+      {
+        "model": "^Claude Opus 5\\.5$",
+        "basic": [
+          0.0157,
+          "Claude Pro"
+        ],
+        "top": [
+          0.013,
+          "Claude Max"
+        ]
+      },
+      {
+        "model": "^Claude Sonnet 5\\.5$",
+        "basic": [
+          0.0156,
+          "Claude Pro"
+        ],
+        "top": [
+          0.013,
+          "Claude Max"
+        ]
+      },
+      {
+        "model": "^GPT-6\\.2 Astra$",
+        "basic": [
+          0.1306,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0653,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-6\\.2 Sol$",
+        "basic": [
+          0.103,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0515,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-6\\.1 Sol$",
+        "basic": [
+          0.067,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0335,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-6 Astra$",
+        "basic": [
+          0.0856,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0428,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-6 Sol$",
+        "basic": [
+          0.0618,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0309,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-6 Luna$",
+        "basic": [
+          0.1478,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0739,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-5\\.6 Terra$",
+        "basic": [
+          0.0552,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0276,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^GPT-5\\.6 Luna$",
+        "basic": [
+          0.0932,
+          "ChatGPT Plus"
+        ],
+        "top": [
+          0.0466,
+          "ChatGPT Pro 100"
+        ]
+      },
+      {
+        "model": "^Gemini 4 Neon$",
+        "basic": [
+          0.0481,
+          "Google AI Pro"
+        ],
+        "top": [
+          0.0416,
+          "Google AI Ultra"
+        ]
+      },
+      {
+        "model": "^Gemini (4 (Carbon|Hydrogen|Argon)|3\\.8 Flash)$",
+        "basic": [
+          0.0579,
+          "Google AI Pro"
+        ],
+        "top": [
+          0.0579,
+          "Google AI Ultra"
+        ]
+      },
+      {
+        "model": "^Grok 4\\.7$",
+        "basic": [
+          0.0928,
+          "X Premium"
+        ],
+        "top": [
+          0.0825,
+          "X Super"
+        ]
+      },
+      {
+        "model": "^Grok 4\\.6$",
+        "basic": [
+          0.1029,
+          "X Premium"
+        ],
+        "top": [
+          0.0915,
+          "X Super"
+        ]
       }
     ]
   }
