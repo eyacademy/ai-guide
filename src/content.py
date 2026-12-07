@@ -88,9 +88,14 @@ def place(kind, pattern, what, default=""):
     """«первое место в рейтинге видео …», пусто за пределами топ-5."""
     for i, n in enumerate(MEDIA.get(kind) or [], 1):
         if re.search(pattern, n, re.I):
-            return f"первое место в рейтинге {what} Artificial Analysis" if i == 1 else (
-                f"{i}-е место в рейтинге {what} Artificial Analysis" if i <= 5 else "")
+            return Tpl("первое место в рейтинге {what} Artificial Analysis", what=what) if i == 1 else (
+                Tpl(f"{i}-е место в рейтинге {{what}} Artificial Analysis", what=what) if i <= 5 else "")
     return default
+
+
+def placed(head, p, tail):
+    """A sentence with a place in a rating put in, or without it when the model is outside the top five."""
+    return Tpl(head + ", {p}" + tail, p=p) if p else head + tail
 
 
 VENDORS = []
@@ -223,15 +228,15 @@ llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="o
         '<button type="button">' + T("Отключение обучения") + '</button>{SUBS_DL}</div>'
         f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}" + f'<div class="pl-panel" hidden>{privacy}</div></div>')
 others = grid([
-    ("DeepSeek", f"Сильная китайская модель {model('DeepSeek', 'DeepSeek V4.1 Flash')}. Бесплатный чат, веса можно скачать и запустить у себя.", "https://chat.deepseek.com", "открытые веса"),
+    ("DeepSeek", Tpl("Сильная китайская модель {m}. Бесплатный чат, веса можно скачать и запустить у себя.", m=model('DeepSeek', 'DeepSeek V4.1 Flash')), "https://chat.deepseek.com", "открытые веса"),
     ("Perplexity", "Поиск в интернете с источниками под каждым ответом.", "https://www.perplexity.ai"),
-    ("Grok", f"Модель {model('SpaceXAI', 'Grok 4.7')} от SpaceXAI. Встроен в соцсеть X.", "https://grok.com"),
+    ("Grok", Tpl("Модель {m} от SpaceXAI. Встроен в соцсеть X.", m=model('SpaceXAI', 'Grok 4.7')), "https://grok.com"),
     ("Genspark", "Чат, презентации, таблицы и исследования в одном месте.", "https://www.genspark.ai"),
-    ("Meta AI", f"Ассистент на модели {model('Meta', 'Muse Spark 1.3')}. В Казахстане удобнее всего через WhatsApp.", "https://www.meta.ai"),
+    ("Meta AI", Tpl("Ассистент на модели {m}. В Казахстане удобнее всего через WhatsApp.", m=model('Meta', 'Muse Spark 1.3')), "https://www.meta.ai"),
     ("Mistral Vibe", "Европейский чат-бот, до мая 2026 назывался Le Chat.", "https://chat.mistral.ai", "открытые веса"),
-    ("Qwen", f"Модели Alibaba. Флагман {model('Alibaba', 'Qwen3.8 Max')}.", "https://chat.qwen.ai", "открытые веса"),
-    ("Z.ai (GLM)", f"{model('Z AI', 'GLM-5.3')}, одна из сильнейших открытых моделей.", "https://chat.z.ai", "открытые веса"),
-    ("Kimi", f"{model('Kimi', 'Kimi K3')} от Moonshot AI. Запускает группу агентов для крупных задач.", "https://www.kimi.com", "открытые веса"),
+    ("Qwen", Tpl("Модели Alibaba. Флагман {m}.", m=model('Alibaba', 'Qwen3.8 Max')), "https://chat.qwen.ai", "открытые веса"),
+    ("Z.ai (GLM)", Tpl("{m}, одна из сильнейших открытых моделей.", m=model('Z AI', 'GLM-5.3')), "https://chat.z.ai", "открытые веса"),
+    ("Kimi", Tpl("{m} от Moonshot AI. Запускает группу агентов для крупных задач.", m=model('Kimi', 'Kimi K3')), "https://www.kimi.com", "открытые веса"),
     ("t3.chat", "Одна подписка на модели разных компаний в одном окне.", "https://t3.chat"),
 ])
 llm = vendor_tabs([("Другие чат-боты", others)]) + llm
@@ -306,21 +311,21 @@ m += grid([
     (retitle("Nano Banana 2 и Pro", media("image", r"^Nano Banana", "Nano Banana 2")),
      "Модель Google для изображений, работает в приложении Gemini.", "https://deepmind.google/models/gemini-image/"),
     ("Midjourney", f"Художественная генерация с сильным стилем. Версия {EXTRA.get('midjourney') or 'V8.2'}.", "https://www.midjourney.com"),
-    ("Grok Imagine", "Изображения и видео от SpaceXAI" + (lambda p: f", {p}" if p else "")(place("image", r"grok|imagine", "картинок", "в топ-5 рейтинга Artificial Analysis")) + ".", "https://grok.com/imagine"),
-    ("FLUX", "Модели Black Forest Labs" + (lambda n: f", актуальная {n}" if n else "")(media("image", r"^FLUX", "")) + ". Есть открытые веса и API.", "https://bfl.ai"),
+    ("Grok Imagine", placed("Изображения и видео от SpaceXAI", place("image", r"grok|imagine", "картинок", "в топ-5 рейтинга Artificial Analysis"), "."), "https://grok.com/imagine"),
+    ("FLUX", (lambda n: Tpl("Модели Black Forest Labs, актуальная {m}. Есть открытые веса и API.", m=n) if n else "Модели Black Forest Labs. Есть открытые веса и API.")(media("image", r"^FLUX", "")), "https://bfl.ai"),
 ])
 m += h3("Видео")
 m += grid([
-    (retitle("Veo 3.1 и Google Flow", f"{media('video', r'^Veo', 'Veo 3.1')} и Google Flow"),
+    (retitle("Veo 3.1 и Google Flow", Tpl("{m} и Google Flow", m=media('video', r'^Veo', 'Veo 3.1'))),
      "Видео со звуком по тексту и изображениям. Flow — студия Google для монтажа сцен.", "https://flow.google.com"),
     (retitle("Gemini Omni Flash", media("video", r"^Gemini", "Gemini Omni Flash")),
      "Создание и правка видео в диалоге: «убери человека слева», «сделай закат».", "https://deepmind.google/models/gemini-omni/"),
     (retitle("Seedance 2.5", media("video", r"Seedance", "Seedance 2.5")),
      "Модель ByteDance: ролики до 30 секунд. Доступна в Dreamina (CapCut) и Higgsfield.", "https://dreamina.capcut.com"),
-    ("Kling", f"Реалистичное видео и «оживление» фото. Актуальная модель — {media('video', r'^Kling', 'Kling 3.0')}.", "https://kling.ai"),
+    ("Kling", Tpl("Реалистичное видео и «оживление» фото. Актуальная модель — {m}.", m=media('video', r'^Kling', 'Kling 3.0')), "https://kling.ai"),
     (retitle("Wan 3.0", media("video", r"^Wan", "Wan 3.0")),
-     "Модель Alibaba" + (lambda p: f", {p}" if p else "")(place("video", r"^Wan", "видео", "первое место в рейтинге видео Artificial Analysis")) + ". Ролики до 30 секунд со звуком.", "https://wan.video"),
-    ("Hailuo", f"Модель {media('video', r'^(MiniMax|Hailuo)', 'MiniMax H3')}: ролики в 2K до 15 секунд со стереозвуком.", "https://hailuoai.video"),
+     placed("Модель Alibaba", place("video", r"^Wan", "видео", "первое место в рейтинге видео Artificial Analysis"), ". Ролики до 30 секунд со звуком."), "https://wan.video"),
+    ("Hailuo", Tpl("Модель {m}: ролики в 2K до 15 секунд со стереозвуком.", m=media('video', r'^(MiniMax|Hailuo)', 'MiniMax H3')), "https://hailuoai.video"),
     ("Runway", "Профессиональный видеоредактор с ИИ.", "https://runway.com"),
     ("CapCut", "Популярный видеоредактор с ИИ-инструментами: субтитры, эффекты, монтаж.", "https://www.capcut.com"),
     ("VEED", "Видеоредактор в браузере: автосубтитры, перевод и озвучка, ИИ-аватары, шумоподавление. Удобен для роликов в социальных сетях.", "https://www.veed.io"),
@@ -333,8 +338,8 @@ m += grid([
 ])
 m += h3("Аудио и музыка")
 m += grid([
-    ("ElevenLabs", "Озвучка, клонирование голоса, дубляж" + (lambda p: f", {p}" if p else "")(place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге")) + ". Распознаёт казахскую речь.", "https://elevenlabs.io"),
-    ("Suno", f"Песни и фоновая музыка по описанию. Версия {media('music', r'^Suno', 'Suno v6').replace('Suno ', '')}.", "https://suno.com"),
+    ("ElevenLabs", placed("Озвучка, клонирование голоса, дубляж", place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге"), ". Распознаёт казахскую речь."), "https://elevenlabs.io"),
+    ("Suno", Tpl("Песни и фоновая музыка по описанию. Версия {m}.", m=media('music', r'^Suno', 'Suno v6').replace('Suno ', '')), "https://suno.com"),
 ])
 m += h3("Дизайн")
 m += grid([

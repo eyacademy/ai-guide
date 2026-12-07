@@ -18,7 +18,20 @@ LANG, TR, MISS = "ru", {}, []
 CYR = re.compile(r"[А-Яа-яЁё]")
 
 
+class Tpl(str):
+    """Text with parts that change by themselves (a model's name, its place in a rating).
+
+    It is translated by its template, so a new model name does not lose the translation.
+    """
+    def __new__(cls, tpl, **vals):
+        s = super().__new__(cls, tpl.format(**vals))
+        s.tpl, s.vals = tpl, vals
+        return s
+
+
 def T(s):
+    if isinstance(s, Tpl):
+        return str(s) if LANG == "ru" else T(s.tpl).format(**{k: T(v) for k, v in s.vals.items()})
     if LANG == "ru" or not isinstance(s, str) or not s:
         return s
     v = TR.get(s)
@@ -396,7 +409,7 @@ def render(lang):
     TR = json.load(open(os.path.join(SRC, "en.json"), encoding="utf-8")) if lang != "ru" else {}
     body = runpy.run_path(os.path.join(SRC, "content.py"),
                           init_globals={"MODELS": data.get("by_creator", {}), "MEDIA": data.get("media", {}),
-                                        "EXTRA": data.get("extra", {}), "BASE": BASE, "LANG": LANG, "T": T})["BODY"]
+                                        "EXTRA": data.get("extra", {}), "BASE": BASE, "LANG": LANG, "T": T, "Tpl": Tpl})["BODY"]
     count, bars, legend, date, grid = chart(data)
     sub_tabs, sub_panels = subscriptions(data)
     cmp_html = compare(data)
