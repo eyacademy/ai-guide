@@ -271,7 +271,8 @@ def subscriptions(data):
                     continue
                 used[m["model"]] = name
                 title, cells, n = short(name), [], len(pv["plans"])
-                resp[name] = [pv["budget"] * pl["x"] * m.get("share", 1) / cost(name) for pl in pv["plans"]]
+                share = next((v for pat, v in (m.get("share_by") or {}).items() if re.search(pat, name)), m.get("share", 1))
+                resp[name] = [pv["budget"] * pl["x"] * share / cost(name) for pl in pv["plans"]]
                 free = m.get("free_from")
                 for i, pl in enumerate(pv["plans"]):
                     if free is not None and i == free:
