@@ -255,7 +255,7 @@
       {
         "model": "^Claude Sonnet 5\\.5$",
         "basic": [
-          0.0156,
+          0.025,
           "Claude Pro"
         ],
         "top": [
@@ -387,22 +387,22 @@
       {
         "model": "^Grok 4\\.7$",
         "basic": [
-          0.0928,
+          0.0384,
           "X Premium"
         ],
         "top": [
-          0.0825,
+          0.0576,
           "X Super"
         ]
       },
       {
         "model": "^Grok 4\\.6$",
         "basic": [
-          0.1029,
+          0.0384,
           "X Premium"
         ],
         "top": [
-          0.0915,
+          0.0576,
           "X Super"
         ]
       }

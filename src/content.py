@@ -310,7 +310,7 @@ m += grid([
      "Генерация и точное редактирование прямо в ChatGPT. Читаемый текст на изображениях, в том числе на кириллице.", "https://chatgpt.com"),
     (retitle("Nano Banana 2 и Pro", media("image", r"^Nano Banana", "Nano Banana 2")),
      "Модель Google для изображений, работает в приложении Gemini.", "https://deepmind.google/models/gemini-image/"),
-    ("Midjourney", f"Художественная генерация с сильным стилем. Версия {EXTRA.get('midjourney') or 'V8.2'}.", "https://www.midjourney.com"),
+    ("Midjourney", Tpl("Художественная генерация с сильным стилем. Версия {m}.", m=EXTRA.get('midjourney') or 'V8.2'), "https://www.midjourney.com"),
     ("Grok Imagine", placed("Изображения и видео от SpaceXAI", place("image", r"grok|imagine", "картинок", "в топ-5 рейтинга Artificial Analysis"), "."), "https://grok.com/imagine"),
     ("FLUX", (lambda n: Tpl("Модели Black Forest Labs, актуальная {m}. Есть открытые веса и API.", m=n) if n else "Модели Black Forest Labs. Есть открытые веса и API.")(media("image", r"^FLUX", "")), "https://bfl.ai"),
 ])
