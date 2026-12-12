@@ -30,6 +30,8 @@ jobs:
         env:
           AA_API_KEY: ${{ secrets.AA_API_KEY }}
         run: python scripts/fetch_aa.py
+      - name: Subscription shares
+        run: python scripts/fetch_priors.py
       - name: Build
         run: python scripts/build.py
       - uses: actions/configure-pages@v5

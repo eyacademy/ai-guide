@@ -1,0 +1,117 @@
+"""Share of the API price a task costs inside a subscription, as measured by Priors (mypriors.com).
+
+Writes _site/data/priors.json: {"updated", "source", "shares": {key: {"name", "date", "preliminary",
+"basic": [share, plan], "top": [share, plan]}}}. build.py puts these over the hand-written figures
+in src/plans.json, which stay as the fallback. If Priors cannot be read, the file published
+yesterday is kept; if that is gone too, nothing is written and the build uses plans.json alone.
+"""
+import json, os, re, sys, urllib.request
+from datetime import datetime, timezone
+
+API = "https://mypriors.com/api/snapshot"
+PUBLISHED = "https://eyacademy.github.io/ai-guide/data/priors.json"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "_site", "data", "priors.json")
+BENCH = "subscription-token-price"
+# Our two price tiers: the plan Priors measures -> the name the site shows.
+PLANS = {
+    "basic": {"Claude Pro": "Claude Pro", "ChatGPT Plus": "ChatGPT Plus", "Google AI Pro": "Google AI Pro", "X Premium": "X Premium"},
+    "top": {"Claude Max 5x": "Claude Max", "ChatGPT Pro 10x": "ChatGPT Pro 100", "Google AI Ultra 5x": "Google AI Ultra", "X Super": "X Super"},
+}
+MIN_MODELS = 10   # fewer than this means the format changed, not that the plans vanished
+
+
+def key(name):
+    """One spelling for a model line on both sites: "Claude Sonnet 5.5" and "Sonnet 5.5"."""
+    return re.sub(r"[\s\-]+", "", re.sub(r"\bclaude\b", "", name.lower()))
+
+
+def get(url, timeout):
+    req = urllib.request.Request(url, headers={"User-Agent": "ai-guide"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def blended(mix, price):
+    """Priors' price of a million tokens at API rates for its usual mix of cached, fresh and output tokens."""
+    inp = price["input"]
+    cached = price.get("cached") if price.get("cached") is not None else 0.1 * inp
+    write = price.get("cacheWrite") if price.get("cacheWrite") is not None else 1.25 * inp
+    return (mix.get("cache", 0) * cached + mix.get("input", 0) * inp
+            + mix.get("cacheWrite", 0) * write + mix.get("output", 0) * price["output"])
+
+
+def shares(snap):
+    models = {m["id"]: m for m in snap["models"]}
+    variants = {v["id"]: v for v in snap["variants"]}
+    obs, prices = {}, {}
+    for v in snap["variants"]:   # API prices, for entries that do not carry their own
+        md = (v.get("sourceModel") or {}).get("metadata") or {}
+        if md.get("price1mInputTokens") and md.get("price1mOutputTokens") and v["modelId"] not in prices:
+            prices[v["modelId"]] = {"input": md["price1mInputTokens"], "output": md["price1mOutputTokens"], "cached": md.get("cacheHitPrice")}
+    for o in snap["observations"]:
+        v = variants.get(o.get("variantId"))
+        if o.get("benchmarkId") == BENCH and v:
+            obs.setdefault(v["modelId"], o["details"] or {})
+
+    def details(mid, depth=0):
+        """The paid-plan entry for a model, following "free tier" and "same as another model" notes."""
+        d = obs.get(mid)
+        if d and d.get("free"):
+            d = d.get("paid")
+        if d and not d.get("plans") and d.get("sameAs") and depth < 3:
+            return details(d["sameAs"], depth + 1)
+        return (d, mid) if d else (None, mid)
+
+    out = {}
+    for mid in obs:
+        d, src = details(mid)
+        if not d or mid not in models:
+            continue
+        price, mix = d.get("listPrice") or prices.get(src), d.get("mix")
+        row = {}
+        for p in d.get("plans") or []:
+            if p.get("ratio") is not None:
+                r = p["ratio"]
+            elif p.get("usdPerMtok") is not None and price and mix and blended(mix, price) > 0:
+                r = p["usdPerMtok"] / blended(mix, price)
+            else:
+                continue
+            for tier, names in PLANS.items():
+                if p.get("plan") in names and 0 < r <= 1.2:
+                    row[tier] = [round(r, 4), names[p["plan"]]]
+        if row:
+            row.update(name=models[mid]["name"], date=d.get("dataDate"), preliminary=bool(d.get("preliminary")))
+            out[key(models[mid]["name"])] = row
+    return out
+
+
+def main():
+    try:
+        old = get(PUBLISHED, 30)
+    except Exception:
+        old = None
+    try:
+        snap = get(API, 180)["snapshot"]
+        new = shares(snap)
+        if len(new) < MIN_MODELS:
+            raise ValueError(f"only {len(new)} models with plan shares")
+        data = {"updated": datetime.now(timezone.utc).isoformat(), "source": "https://mypriors.com", "shares": new}
+    except Exception as e:
+        print(f"Priors not read ({e}); keeping {'the published shares' if old else 'plans.json'}", file=sys.stderr)
+        data = old
+    if not data:
+        return
+    was = (old or {}).get("shares") or {}
+    for k, row in sorted(data["shares"].items()):
+        for tier in PLANS:
+            a, b = (was.get(k) or {}).get(tier), row.get(tier)
+            if old and a != b:
+                print(f"{row['name']} {tier}: {a} -> {b}")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"Priors: {len(data['shares'])} models with plan shares")
+
+
+if __name__ == "__main__":
+    main()

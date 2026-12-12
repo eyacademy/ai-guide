@@ -18,6 +18,8 @@ LANG, TR, MISS = "ru", {}, []
 CYR = re.compile(r"[А-Яа-яЁё]")
 
 
+from fetch_priors import key as priors_key
+
 class Tpl(str):
     """Text with parts that change by themselves (a model's name, its place in a rating).
 
@@ -224,6 +226,16 @@ def sub_ratios(data):
             if re.search(o["model"], f):
                 was = out.get(f, {})
                 out[f] = {t: (list(o[t]) if o.get(t) else [None, (was.get(t) or [None, ""])[1]]) for t in pt.get("tiers") or {}}
+    # Shares Priors measured today (scripts/fetch_priors.py) win over everything written by hand,
+    # except where plans.json says the plan barely spends its limit on the model (ratio 0).
+    path = os.path.join(OUT, "data", "priors.json")
+    auto = json.load(open(path, encoding="utf-8")).get("shares") or {} if os.path.exists(path) else {}
+    for f in fams:
+        row = auto.get(priors_key(f))
+        for t in (pt.get("tiers") or {}) if row else ():
+            was = out.setdefault(f, {}).setdefault(t, [None, ""])
+            if row.get(t) and was[0] != 0:
+                out[f][t] = list(row[t])
     return out
 
 
