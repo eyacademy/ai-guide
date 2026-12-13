@@ -420,6 +420,19 @@ if sum(1 for m in data["bench"] if m.get("omni") is not None) < 5:
     d0 = datetime.fromisoformat(manual["as_of"])
     data["knowledge_as_of"] = manual["as_of"]
 data["logos"] = LOGOS
+def fill_tasks(data):
+    """Time and tokens per task for the variants the free Artificial Analysis API leaves empty,
+    from the same Artificial Analysis figures as Priors republishes them (scripts/fetch_priors.py)."""
+    path = os.path.join(OUT, "data", "priors.json")
+    tasks = json.load(open(path, encoding="utf-8")).get("tasks") or {} if os.path.exists(path) else {}
+    for v in data.get("variants") or []:
+        row = tasks.get(f'{v["family"]}|{v.get("effort") or ""}'.lower()) or {}
+        for k in ("time", "tokens"):
+            if not v.get(k) and row.get(k):
+                v[k] = row[k]
+
+
+fill_tasks(data)
 data["subs"] = sub_ratios(data)
 os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 json.dump(data, open(os.path.join(OUT, "data", "aa-index.json"), "w", encoding="utf-8"), ensure_ascii=False)

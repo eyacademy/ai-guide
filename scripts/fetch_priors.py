@@ -1,8 +1,10 @@
 """Share of the API price a task costs inside a subscription, as measured by Priors (mypriors.com).
 
 Writes _site/data/priors.json: {"updated", "source", "shares": {key: {"name", "date", "preliminary",
-"basic": [share, plan], "top": [share, plan]}}}. build.py puts these over the hand-written figures
-in src/plans.json, which stay as the fallback. If Priors cannot be read, the file published
+"basic": [share, plan], "top": [share, plan]}}, "tasks": {"family|effort": {"time", "tokens"}}}.
+build.py puts the shares over the hand-written figures in src/plans.json, which stay as the fallback,
+and uses the tasks (Artificial Analysis' seconds and output tokens per Intelligence Index task, as
+Priors republishes them) for the models the free Artificial Analysis API returns no time for. If Priors cannot be read, the file published
 yesterday is kept; if that is gone too, nothing is written and the build uses plans.json alone.
 """
 import json, os, re, sys, urllib.request
@@ -86,6 +88,30 @@ def shares(snap):
     return out
 
 
+def tasks(snap):
+    """Seconds and output tokens per Intelligence Index task, keyed like the variants in aa-index.json."""
+    variants = {v["id"]: v for v in snap["variants"]}
+    ver = lambda b: tuple(int(x) for x in re.findall(r"\d+", b))
+    best = {}
+    for o in snap["observations"]:
+        b, d = o.get("benchmarkId") or "", o.get("details") or {}
+        if not b.startswith("aa-intelligence-index-v") or o.get("variantId") not in variants:
+            continue
+        v = variants[o["variantId"]]
+        full = next((sm.get("name") for sm in [v.get("sourceModel") or {}] + (v.get("sourceModels") or [])
+                     if "artificialanalysis.ai" in (sm.get("url") or "") and sm.get("name")), None)
+        sec, tok = d.get("estimatedDecodeSecondsPerTask"), (d.get("outputTokensPerTask") or {}).get("output")
+        row = {"time": round(sec) if isinstance(sec, (int, float)) and 0 < sec < 86400 else None,
+               "tokens": round(tok) if isinstance(tok, (int, float)) and tok > 0 else None}
+        if not full or not (row["time"] or row["tokens"]):
+            continue
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", full).strip()   # the same split as scripts/fetch_aa.py
+        k = (name + "|" + full[len(name):].strip(" ()").lower().split(",")[0].strip()).lower()
+        if k not in best or ver(b) > best[k][0]:
+            best[k] = (ver(b), row)
+    return {k: row for k, (_, row) in sorted(best.items())}
+
+
 def main():
     try:
         old = get(PUBLISHED, 30)
@@ -96,7 +122,8 @@ def main():
         new = shares(snap)
         if len(new) < MIN_MODELS:
             raise ValueError(f"only {len(new)} models with plan shares")
-        data = {"updated": datetime.now(timezone.utc).isoformat(), "source": "https://mypriors.com", "shares": new}
+        data = {"updated": datetime.now(timezone.utc).isoformat(), "source": "https://mypriors.com", "shares": new,
+                "tasks": tasks(snap)}
     except Exception as e:
         print(f"Priors not read ({e}); keeping {'the published shares' if old else 'plans.json'}", file=sys.stderr)
         data = old
@@ -110,7 +137,7 @@ def main():
                 print(f"{row['name']} {tier}: {a} -> {b}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"Priors: {len(data['shares'])} models with plan shares")
+    print(f"Priors: {len(data['shares'])} models with plan shares, {len(data.get('tasks') or {})} with time per task")
 
 
 if __name__ == "__main__":
