@@ -411,9 +411,17 @@ PAGE = {"ru": ("Гид по ИИ-инструментам · Академия б
 
 
 data = load_data()
-# Knowledge reliability comes from the API with a Pro key; until then from src/omniscience.json.
+# Knowledge reliability comes from the API with a Pro key, else from Priors; src/omniscience.json is the last resort.
 data["bench"] = [m for m in data.get("bench") or [] if not m.get("manual")]
 data.pop("knowledge_note", None)
+# The free API has no knowledge figures: take today's from Priors' copy of Artificial Analysis (scripts/fetch_priors.py).
+_p = os.path.join(OUT, "data", "priors.json")
+_know = json.load(open(_p, encoding="utf-8")).get("knowledge") or {} if os.path.exists(_p) else {}
+_top = {m["name"] for m in data.get("models") or []}   # the same 30 models as the main rating, not every small model
+for m in data["bench"]:
+    if m["name"] in _top and m.get("omni") is None and (r := _know.get(f'{m["name"]}|{m.get("effort") or ""}'.lower())):
+        m.update(r)
+data.pop("knowledge_as_of", None)
 if sum(1 for m in data["bench"] if m.get("omni") is not None) < 5:
     manual = json.load(open(os.path.join(SRC, "omniscience.json"), encoding="utf-8"))
     data["bench"].extend(dict(m, manual=True) for m in manual["models"])

@@ -1,10 +1,12 @@
 """Share of the API price a task costs inside a subscription, as measured by Priors (mypriors.com).
 
 Writes _site/data/priors.json: {"updated", "source", "shares": {key: {"name", "date", "preliminary",
-"basic": [share, plan], "top": [share, plan]}}, "tasks": {"family|effort": {"time", "tokens"}}}.
+"basic": [share, plan], "top": [share, plan]}}, "tasks": {"family|effort": {"time", "tokens"}},
+"knowledge": {"family|effort": {"omni", "acc", "hall"}}}.
 build.py puts the shares over the hand-written figures in src/plans.json, which stay as the fallback,
 and uses the tasks (Artificial Analysis' seconds and output tokens per Intelligence Index task, as
-Priors republishes them) for the models the free Artificial Analysis API returns no time for. If Priors cannot be read, the file published
+Priors republishes them) for the models the free Artificial Analysis API returns no time for, and the knowledge figures
+(AA-Omniscience, which that API does not return at all) for the knowledge reliability tab. If Priors cannot be read, the file published
 yesterday is kept; if that is gone too, nothing is written and the build uses plans.json alone.
 """
 import json, os, re, sys, urllib.request
@@ -98,18 +100,44 @@ def tasks(snap):
         if not b.startswith("aa-intelligence-index-v") or o.get("variantId") not in variants:
             continue
         v = variants[o["variantId"]]
-        full = next((sm.get("name") for sm in [v.get("sourceModel") or {}] + (v.get("sourceModels") or [])
-                     if "artificialanalysis.ai" in (sm.get("url") or "") and sm.get("name")), None)
+        k = aa_key(v)
         sec, tok = d.get("estimatedDecodeSecondsPerTask"), (d.get("outputTokensPerTask") or {}).get("output")
         row = {"time": round(sec) if isinstance(sec, (int, float)) and 0 < sec < 86400 else None,
                "tokens": round(tok) if isinstance(tok, (int, float)) and tok > 0 else None}
-        if not full or not (row["time"] or row["tokens"]):
+        if not k or not (row["time"] or row["tokens"]):
             continue
-        name = re.sub(r"\s*\([^)]*\)\s*$", "", full).strip()   # the same split as scripts/fetch_aa.py
-        k = (name + "|" + full[len(name):].strip(" ()").lower().split(",")[0].strip()).lower()
         if k not in best or ver(b) > best[k][0]:
             best[k] = (ver(b), row)
     return {k: row for k, (_, row) in sorted(best.items())}
+
+
+KNOW = {"aa-omniscience-v1-1": "omni", "aa-omniscience-v1-1-accuracy": "acc", "aa-omniscience-v1-1-non-hallucination": "nonhall"}
+
+
+def aa_key(v):
+    """A Priors variant as "family|effort", the way scripts/fetch_aa.py splits an Artificial Analysis name."""
+    full = next((sm.get("name") for sm in [v.get("sourceModel") or {}] + (v.get("sourceModels") or [])
+                 if "artificialanalysis.ai" in (sm.get("url") or "") and sm.get("name")), None)
+    if not full:
+        return None
+    name = re.sub(r"\s*\([^)]*\)\s*$", "", full).strip()
+    return (name + "|" + full[len(name):].strip(" ()").lower().split(",")[0].strip()).lower()
+
+
+def knowledge(snap):
+    """AA-Omniscience per variant: overall score (-100..100), accuracy % and hallucination rate %."""
+    variants = {v["id"]: v for v in snap["variants"]}
+    out = {}
+    for o in snap["observations"]:
+        f, v = KNOW.get(o.get("benchmarkId")), variants.get(o.get("variantId"))
+        k = aa_key(v) if f and v else None
+        if k and isinstance(o.get("value"), (int, float)) and -100 <= o["value"] <= 100:
+            out.setdefault(k, {})[f] = o["value"]
+    rows = {}
+    for k, r in sorted(out.items()):
+        if len(r) == 3:
+            rows[k] = {"omni": round(r["omni"], 1), "acc": round(r["acc"], 1), "hall": round(100 - r["nonhall"], 1)}
+    return rows
 
 
 def main():
@@ -123,7 +151,7 @@ def main():
         if len(new) < MIN_MODELS:
             raise ValueError(f"only {len(new)} models with plan shares")
         data = {"updated": datetime.now(timezone.utc).isoformat(), "source": "https://mypriors.com", "shares": new,
-                "tasks": tasks(snap)}
+                "tasks": tasks(snap), "knowledge": knowledge(snap)}
     except Exception as e:
         print(f"Priors not read ({e}); keeping {'the published shares' if old else 'plans.json'}", file=sys.stderr)
         data = old
@@ -137,7 +165,8 @@ def main():
                 print(f"{row['name']} {tier}: {a} -> {b}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"Priors: {len(data['shares'])} models with plan shares, {len(data.get('tasks') or {})} with time per task")
+    print(f"Priors: {len(data['shares'])} models with plan shares, {len(data.get('tasks') or {})} with time per task, "
+          f"{len(data.get('knowledge') or {})} with knowledge scores")
 
 
 if __name__ == "__main__":
