@@ -245,10 +245,10 @@ def subscriptions(data):
     blend = lambda n: (3 * prices[n][0] + prices[n][1]) / 4
     base = resolve(prices, cfg["base"]["model"], cfg["base"]["fallback"], data, cfg["base"].get("creator"), cfg["base"].get("rank"))
     if not base:
-        return "", ""
+        return "", "", {}
     cost = lambda n: cfg["base"]["response_usd"] * blend(n) / blend(base)
     short = lambda n: re.sub(r"^Claude ", "", n)
-    rows, marks, tables, best = [], set(), [], []
+    rows, marks, limits, best = [], set(), {}, []
     for pv in cfg["providers"]:
         dot = (f'<img class="pl-lg" src="{BASE}logos/{pv["logo"]}" width="22" height="22" alt="">' if pv.get("logo")
                else f'<i style="background:{pv["color"]}"></i>')
@@ -311,7 +311,7 @@ def subscriptions(data):
             plan_rows.append(f'<tr><td><b>{pv["name"]} {pl["name"]}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
                              f'<td>≈ ${sp(rnd(usd))}{star}</td><td><span class="pl-x" style="--c:{pv["color"]}">{round(usd / pl["price"])}×</span></td></tr>')
         rows[head_at:head_at] = plan_rows
-        tables.append(f'<div class="pl-wrap"><table class="pl pl-m"><thead><tr><th class="pl-p">{dot}{pv["name"]}</th>{head}</tr></thead>'
+        limits[pv["name"]] = (f'<div class="pl-wrap"><table class="pl pl-m" data-title="{T("Лимиты")} {pv["name"]}"><thead><tr><th class="pl-p">{dot}{pv["name"]}</th>{head}</tr></thead>'
                       f'<tbody>{"".join(body)}</tbody></table></div>')
     summary = f'<div class="pl-wrap"><table class="pl pl-sum"><tbody>{"".join(rows)}</tbody></table></div>'
     foot = []
@@ -319,15 +319,15 @@ def subscriptions(data):
         foot.append(T("* Множители Pro — неофициальные оценки."))
     if "**" in marks:
         foot.append(T("** По тарифу Go данных недостаточно; оценка приблизительная."))
-    names = [T("Объём использования")] + [f'{T("Лимиты")} {pv["name"]}' for pv in cfg["providers"]]
-    caps = [T(Tpl("API-эквивалент — сколько стоила бы та же работа по ценам API на модели, которой тариф даёт больше всего ({m}).", m=", ".join(best))) + " " + " ".join(foot)] + [
-        T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
-          "Числа пересчитываются каждый день по текущим ценам моделей.")] * len(tables)
-    panels = [summary] + tables
-    caps[0] += " " + T("Оценки по замерам пользователей на {when}: компании не публикуют лимиты в долларах.").replace("{when}", T(cfg["as_of"]))
-    tabs = "".join(f'<button type="button">{n}</button>' for n in names)
-    body = "".join(f'<div class="pl-panel" hidden>{p}<p class="src">{caps[i]}</p></div>' for i, p in enumerate(panels))
-    return tabs, body
+    cap = (T(Tpl("API-эквивалент — сколько стоила бы та же работа по ценам API на модели, которой тариф даёт больше всего ({m}).", m=", ".join(best)))
+           + " " + " ".join(foot) + " "
+           + T("Оценки по замерам пользователей на {when}: компании не публикуют лимиты в долларах.").replace("{when}", T(cfg["as_of"])))
+    per_model = T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
+                  "Числа пересчитываются каждый день по текущим ценам моделей.")
+    tabs = f'<button type="button">{T("Объём использования")}</button>'
+    body = f'<div class="pl-panel" hidden>{summary}<p class="src">{cap}</p></div>'
+    limits = {n: f'<div class="vd-lim"><p class="vd-h">{T("Лимиты по моделям")}</p>{t}<p class="src">{per_model}</p></div>' for n, t in limits.items()}
+    return tabs, body, limits
 
 
 RT = [("score", "Индекс интеллекта", [("score", "")],
@@ -433,7 +433,8 @@ def render(lang):
                           init_globals={"MODELS": data.get("by_creator", {}), "MEDIA": data.get("media", {}),
                                         "EXTRA": data.get("extra", {}), "BASE": BASE, "LANG": LANG, "T": T, "Tpl": Tpl})["BODY"]
     count, bars, legend, date, grid = chart(data)
-    sub_tabs, sub_panels = subscriptions(data)
+    sub_tabs, sub_panels, limits = subscriptions(data)
+    body = re.sub(r"\{LIMITS:([^}]+)\}", lambda m: limits.get(m.group(1), ""), body)
     cmp_html = compare(data)
     body = (body.replace("{RATING_TABS}", rating_tabs(data, bool(cmp_html))).replace("{SUBS_TABS}", sub_tabs)
             # shown by script.js only on the tabs that hold a table

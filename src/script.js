@@ -680,6 +680,8 @@ function initPlans(){
     box.setAttribute("data-on", "1");
     var bar = box.querySelector(".pl-tabs");
     var dl = bar.querySelector(".pl-dl");
+    var open = box.querySelector(":scope > .pl-panel:not([hidden])");
+    if(dl) dl.hidden = !(open && open.querySelector("table.pl"));
     bar.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
       if(!b) return;
@@ -691,7 +693,7 @@ function initPlans(){
         if(!table) return;
         var busy = dl.innerHTML, done = function(){ dl.innerHTML = busy; dl.disabled = false; };
         dl.textContent = S.preparing; dl.disabled = true;
-        savePng(framed(tableSvg(table), btns[i].textContent, "", cap ? cap.textContent : "", S.credit2), "ey-ai-guide-plans-" + i + ".png").then(done, done);
+        savePng(framed(tableSvg(table), table.getAttribute("data-title") || btns[i].textContent, "", cap ? cap.textContent : "", S.credit2), "ey-ai-guide-plans-" + i + ".png").then(done, done);
         return;
       }
       var k = Array.prototype.indexOf.call(btns, b);

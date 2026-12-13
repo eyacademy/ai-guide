@@ -98,21 +98,47 @@ def placed(head, p, tail):
     return Tpl(head + ", {p}" + tail, p=p) if p else head + tail
 
 
+# Plans and data policy per assistant: shown in its own tab and in the comparison table below.
+PLAN_ROWS = [("ChatGPT", "Free, Go $8, Plus $20, Pro от $100", "Да, отключается", "Business $20–25"),
+             ("Claude", "Free, Pro $20, Max $100, Ultra $200", "По согласию пользователя; хранение до 5 лет", "Team $20–25"),
+             ("Gemini", "Free, AI Plus $5, AI Pro $20, Ultra от $100", "Да, отключается", "Google Workspace от $7, Gemini включён"),
+             ("Copilot", "Free, Microsoft 365 Personal $10, Premium $20", "Нет (в новом приложении)",
+              "Copilot Chat бесплатно с M365, Microsoft 365 Copilot $21–30 + лицензия M365")]
+PRIVACY = {
+    "ChatGPT": "Settings → Data controls → выключить «Improve the model for everyone». Временные чаты не используются для обучения.",
+    "Claude": "Settings → Privacy → выключить «Help improve Claude». Чаты в режиме инкогнито не используются для обучения.",
+    "Gemini": "Activity → выключить «Keep Activity». Временные чаты не используются для обучения.",
+}
+
 VENDORS = []
 
 
 def vendor(by, name, text, pills, lk):
     # Each big assistant becomes a tab: description and models on the left, links on the right.
     p = "".join(f'<span class="pill{" top" if i == 0 else ""}">{T(x)}</span>' for i, x in enumerate(pills))
-    VENDORS.append((name, f'<div class="vd"><div><span class="by">{T(by)}</span><p>{T(text)}</p><div class="pills">{p}</div></div>{links(lk, name)}</div>'))
+    VENDORS.append((name, f'<div class="vd"><div><span class="by">{T(by)}</span><p>{T(text)}</p><div class="pills">{p}</div></div>{links(lk, name)}</div>'
+                    + vendor_plans(name) + "{LIMITS:" + name + "}"))
     return ""
+
+
+def vendor_plans(name):
+    """What the assistant costs and what it does with your chats, as three cards under its description."""
+    row = next((r for r in PLAN_ROWS if r[0] == name), None)
+    if not row:
+        return ""
+    _, personal, training, business = row
+    how = PRIVACY.get(name)
+    cards = [(T("Личные тарифы"), T(personal), ""), (T("Бизнес-тарифы"), T(business), ""),
+             (T("Обучение на данных пользователей"), T(training), T(how) if how else "")]
+    return ('<div class="grid vd-cards">' + "".join(
+        f'<div class="card"><b>{t}</b><p>{x}</p>' + (f"<small>{sm}</small>" if sm else "") + "</div>" for t, x, sm in cards) + "</div>")
 
 
 def vendor_tabs(extra):
     tabs = VENDORS + extra
     btns = "".join(f'<button type="button"{" class=on" if i == 0 else ""}>{logo(n, "tl", 16)}{T(n)}</button>' for i, (n, _) in enumerate(tabs))
     panels = "".join(f'<div class="pl-panel"{" hidden" if i else ""}>{b}</div>' for i, (_, b) in enumerate(tabs))
-    return f'<div class="pl-box"><div class="pl-tabs">{btns}</div>{panels}</div>'
+    return f'<div class="pl-box"><div class="pl-tabs">{btns}' + "{SUBS_DL}" + f'</div>{panels}</div>'
 
 def sec(id_, num, title, lead, body):
     l = f'<p class="sec-lead">{T(lead)}</p>' if lead else ""
@@ -204,11 +230,6 @@ v += vendor("Microsoft", "Copilot",
 llm = v
 # Subscriptions: kinds, value, per-model limits and privacy in one tabbed block.
 # One table: the two kinds of plans side by side, no repeated cards.
-PLAN_ROWS = [("ChatGPT", "Free, Go $8, Plus $20, Pro от $100", "Да, отключается", "Business $20–25"),
-             ("Claude", "Free, Pro $20, Max $100, Ultra $200", "По согласию пользователя; хранение до 5 лет", "Team $20–25"),
-             ("Gemini", "Free, AI Plus $5, AI Pro $20, Ultra от $100", "Да, отключается", "Google Workspace от $7, Gemini включён"),
-             ("Copilot", "Free, Microsoft 365 Personal $10, Premium $20", "Нет (в новом приложении)",
-              "Copilot Chat бесплатно с M365, Microsoft 365 Copilot $21–30 + лицензия M365")]
 kinds = ('<p class="pcap">' + T("Личная подписка может обучать модели на вашей переписке, пока эта настройка не отключена, и не даёт компании контроля над данными. "
          "Бизнес-подписка не обучает модели на ваших данных, предусматривает администратора, вход через корпоративный аккаунт и единый счёт; подключается от 2 пользователей.") + '</p>'
          f'<div class="pl-wrap"><table class="pl pl-k"><tbody><tr class="pl-h"><th>{T("Сервис")}</th><th>{T("Личные тарифы")}</th>'
@@ -217,16 +238,10 @@ kinds = ('<p class="pcap">' + T("Личная подписка может обу
          + f'<tr><td><b>API</b></td><td>{T("Оплата по объёму запросов")}</td>'
          f'<td>{T("Нет по умолчанию (кроме бесплатного уровня Gemini API)")}</td><td>—</td></tr>'
          f'</tbody></table></div><p class="src">{T("Цены за пользователя в месяц в долларах США. У бизнес-тарифов меньшая цена при оплате за год.")}</p>')
-privacy = '<div class="grid">' + "".join(f'<div class="card"><b>{logo(a)}{a}</b><p>{T(t)}</p></div>' for a, t in [
-    ("ChatGPT", "Settings → Data controls → выключить «Improve the model for everyone». Временные чаты не используются для обучения."),
-    ("Claude", "Settings → Privacy → выключить «Help improve Claude». Чаты в режиме инкогнито не используются для обучения."),
-    ("Gemini", "Activity → выключить «Keep Activity». Временные чаты не используются для обучения."),
-]) + "</div>"
-llm += h3("Тарифы и лимиты", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "
+llm += h3("Сравнение тарифов", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "
           "он сопоставим по цене с личным, а данные остаются под контролем компании.")
-llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="on">' + T("Типы тарифов") + '</button>{SUBS_TABS}'
-        '<button type="button">' + T("Отключение обучения") + '</button>{SUBS_DL}</div>'
-        f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}" + f'<div class="pl-panel" hidden>{privacy}</div></div>')
+llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="on">' + T("Типы тарифов") + '</button>{SUBS_TABS}{SUBS_DL}</div>'
+        f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}</div>")
 others = grid([
     ("DeepSeek", Tpl("Сильная китайская модель {m}. Бесплатный чат, веса можно скачать и запустить у себя.", m=model('DeepSeek', 'DeepSeek V4.1 Flash')), "https://chat.deepseek.com", "открытые веса"),
     ("Perplexity", "Поиск в интернете с источниками под каждым ответом.", "https://www.perplexity.ai"),
