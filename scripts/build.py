@@ -248,22 +248,17 @@ def subscriptions(data):
         return "", ""
     cost = lambda n: cfg["base"]["response_usd"] * blend(n) / blend(base)
     short = lambda n: re.sub(r"^Claude ", "", n)
-    rows, marks, tables = [], set(), []
+    rows, marks, tables, best = [], set(), [], []
     for pv in cfg["providers"]:
         dot = (f'<img class="pl-lg" src="{BASE}logos/{pv["logo"]}" width="22" height="22" alt="">' if pv.get("logo")
                else f'<i style="background:{pv["color"]}"></i>')
         rows.append(f'<tr class="pl-h"><th>{dot}{pv["name"]}</th><th>{T("Цена, $/мес")}</th><th>{T("Эквивалент API, $/мес")}</th><th>{T("Кратность к цене")}</th></tr>')
-        for pl in pv["plans"]:
-            usd, star = pv["budget"] * pl["x"], "**" if pl.get("rough") else "*" if pl.get("unofficial") else ""
-            marks.add(star)
-            note = f' <small>({T(pl["note"])})</small>' if pl.get("note") else ""
-            rows.append(f'<tr><td><b>{pv["name"]} {pl["name"]}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
-                        f'<td>≈ ${sp(rnd(usd))}{star}</td><td><span class="pl-x" style="--c:{pv["color"]}">{round(usd / pl["price"])}×</span></td></tr>')
+        head_at = len(rows)
         # per-model table
         head = "".join(f'<th>{pl.get("short", pl["name"])}<br>${pl["price"]}</th>' for pl in pv["plans"])
         body = [f'<tr class="pl-lim"><td><b>{T(pv["limit_label"])}</b><small>{T(pv["limit_note"])}</small></td>'
                 + "".join(f'<td>{T(pl["limit"])}</td>' for pl in pv["plans"]) + "</tr>"]
-        resp, used = {}, {}
+        resp, used, shares = {}, {}, {}
         for m in pv["models"]:
             if "combo" in m:
                 f_, o_ = (used.get(x) for x in m["combo"])  # names the rows above actually used
@@ -284,6 +279,7 @@ def subscriptions(data):
                 used[m["model"]] = name
                 title, cells, n = short(name), [], len(pv["plans"])
                 share = next((v for pat, v in (m.get("share_by") or {}).items() if re.search(pat, name)), m.get("share", 1))
+                shares[name] = (share, m.get("from", 0), m.get("free_from"))
                 resp[name] = [pv["budget"] * pl["x"] * share / cost(name) for pl in pv["plans"]]
                 free = m.get("free_from")
                 for i, pl in enumerate(pv["plans"]):
@@ -302,6 +298,19 @@ def subscriptions(data):
                         sub = T(m["sub_first"]).replace("{ratio}", f"{v / ref[i]:.0f}") if ref else ""
                     cells.append(f'<td><b>≈ {sp(rnd(v))}</b>' + (f"<small>{sub}</small>" if sub else "") + "</td>")
             body.append(f'<tr><td><b>{title}</b><small>{T(m["role"])}</small></td>{"".join(cells)}</tr>')
+        # Summary rows: the API equivalent on the model the plan is most generous with.
+        plan_rows = []
+        for i, pl in enumerate(pv["plans"]):
+            ok = [(sh, n) for n, (sh, frm, free) in shares.items() if i >= frm and not (free is not None and i >= free)]
+            share, top = max(ok, key=lambda x: x[0]) if ok else (1, None)
+            if i == len(pv["plans"]) - 1 and top:
+                best.append(f'{pv["name"]} — {short(top)}')
+            usd, star = pv["budget"] * pl["x"] * share, "**" if pl.get("rough") else "*" if pl.get("unofficial") else ""
+            marks.add(star)
+            note = f' <small>({T(pl["note"])})</small>' if pl.get("note") else ""
+            plan_rows.append(f'<tr><td><b>{pv["name"]} {pl["name"]}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
+                             f'<td>≈ ${sp(rnd(usd))}{star}</td><td><span class="pl-x" style="--c:{pv["color"]}">{round(usd / pl["price"])}×</span></td></tr>')
+        rows[head_at:head_at] = plan_rows
         tables.append(f'<div class="pl-wrap"><table class="pl pl-m"><thead><tr><th class="pl-p">{dot}{pv["name"]}</th>{head}</tr></thead>'
                       f'<tbody>{"".join(body)}</tbody></table></div>')
     summary = f'<div class="pl-wrap"><table class="pl pl-sum"><tbody>{"".join(rows)}</tbody></table></div>'
@@ -311,7 +320,7 @@ def subscriptions(data):
     if "**" in marks:
         foot.append(T("** По тарифу Go данных недостаточно; оценка приблизительная."))
     names = [T("Объём использования")] + [f'{T("Лимиты")} {pv["name"]}' for pv in cfg["providers"]]
-    caps = [T("API-эквивалент — сколько стоила бы та же работа по ценам API.") + " " + " ".join(foot)] + [
+    caps = [T(Tpl("API-эквивалент — сколько стоила бы та же работа по ценам API на модели, которой тариф даёт больше всего ({m}).", m=", ".join(best))) + " " + " ".join(foot)] + [
         T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
           "Числа пересчитываются каждый день по текущим ценам моделей.")] * len(tables)
     panels = [summary] + tables
