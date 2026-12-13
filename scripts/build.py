@@ -324,9 +324,8 @@ def subscriptions(data):
            + T("Оценки по замерам пользователей на {when}: компании не публикуют лимиты в долларах.").replace("{when}", T(cfg["as_of"])))
     per_model = T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
                   "Числа пересчитываются каждый день по текущим ценам моделей.")
-    tabs = f'<button type="button">{T("Объём использования")}</button>'
-    body = f'<div class="pl-panel" hidden>{summary}<p class="src">{cap}</p></div>'
-    limits = {n: f'<div class="vd-lim"><p class="vd-h">{T("Лимиты по моделям")}</p>{t}<p class="src">{per_model}</p></div>' for n, t in limits.items()}
+    tabs = "".join(f'<button type="button">{n}</button>' for n in [T("Объём использования")] + [f'{T("Лимиты")} {n}' for n in limits])
+    body = "".join(f'<div class="pl-panel" hidden>{t}<p class="src">{c}</p></div>' for t, c in [(summary, cap)] + [(t, per_model) for t in limits.values()])
     return tabs, body, limits
 
 
@@ -434,7 +433,6 @@ def render(lang):
                                         "EXTRA": data.get("extra", {}), "BASE": BASE, "LANG": LANG, "T": T, "Tpl": Tpl})["BODY"]
     count, bars, legend, date, grid = chart(data)
     sub_tabs, sub_panels, limits = subscriptions(data)
-    body = re.sub(r"\{LIMITS:([^}]+)\}", lambda m: limits.get(m.group(1), ""), body)
     cmp_html = compare(data)
     body = (body.replace("{RATING_TABS}", rating_tabs(data, bool(cmp_html))).replace("{SUBS_TABS}", sub_tabs)
             # shown by script.js only on the tabs that hold a table

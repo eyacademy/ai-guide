@@ -116,29 +116,28 @@ VENDORS = []
 def vendor(by, name, text, pills, lk):
     # Each big assistant becomes a tab: description and models on the left, links on the right.
     p = "".join(f'<span class="pill{" top" if i == 0 else ""}">{T(x)}</span>' for i, x in enumerate(pills))
-    VENDORS.append((name, f'<div class="vd"><div><span class="by">{T(by)}</span><p>{T(text)}</p><div class="pills">{p}</div></div>{links(lk, name)}</div>'
-                    + vendor_plans(name) + "{LIMITS:" + name + "}"))
+    VENDORS.append((name, f'<div class="vd"><span class="by">{T(by)}</span><p>{T(text)}</p><div class="pills">{p}</div></div>' + link_cards(lk, name)))
     return ""
 
 
-def vendor_plans(name):
-    """What the assistant costs and what it does with your chats, as three cards under its description."""
-    row = next((r for r in PLAN_ROWS if r[0] == name), None)
-    if not row:
-        return ""
-    _, personal, training, business = row
-    how = PRIVACY.get(name)
-    cards = [(T("Личные тарифы"), T(personal), ""), (T("Бизнес-тарифы"), T(business), ""),
-             (T("Обучение на данных пользователей"), T(training), T(how) if how else "")]
-    return ('<div class="grid vd-cards">' + "".join(
-        f'<div class="card"><b>{t}</b><p>{x}</p>' + (f"<small>{sm}</small>" if sm else "") + "</div>" for t, x, sm in cards) + "</div>")
+def link_cards(items, brand):
+    """An assistant's entry points as cards, like the other chat-bots: where to open it and what is there."""
+    out = []
+    for t, u, s in items:
+        key = next((k for w, k in ROW_LOGO if w in t), brand)
+        t = T(t)
+        m = re.match(r"(.+?): (.+)$", t) or re.match(r"(.+?) \((.+)\)$", t)
+        title, desc = (m.group(1), m.group(2)[:1].upper() + m.group(2)[1:]) if m else (t, "")
+        out.append(f'<a class="card" href="{u}" target="_blank" rel="noopener"><b>{logo(key) if key else ""}{title}</b>'
+                   + (f"<p>{desc}</p>" if desc else "") + f"<small>{s}</small></a>")
+    return '<div class="grid vd-links">' + "".join(out) + "</div>"
 
 
 def vendor_tabs(extra):
     tabs = VENDORS + extra
     btns = "".join(f'<button type="button"{" class=on" if i == 0 else ""}>{logo(n, "tl", 16)}{T(n)}</button>' for i, (n, _) in enumerate(tabs))
     panels = "".join(f'<div class="pl-panel"{" hidden" if i else ""}>{b}</div>' for i, (_, b) in enumerate(tabs))
-    return f'<div class="pl-box"><div class="pl-tabs">{btns}' + "{SUBS_DL}" + f'</div>{panels}</div>'
+    return f'<div class="pl-box"><div class="pl-tabs">{btns}</div>{panels}</div>'
 
 def sec(id_, num, title, lead, body):
     l = f'<p class="sec-lead">{T(lead)}</p>' if lead else ""
@@ -238,10 +237,12 @@ kinds = ('<p class="pcap">' + T("Личная подписка может обу
          + f'<tr><td><b>API</b></td><td>{T("Оплата по объёму запросов")}</td>'
          f'<td>{T("Нет по умолчанию (кроме бесплатного уровня Gemini API)")}</td><td>—</td></tr>'
          f'</tbody></table></div><p class="src">{T("Цены за пользователя в месяц в долларах США. У бизнес-тарифов меньшая цена при оплате за год.")}</p>')
-llm += h3("Сравнение тарифов", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "
+privacy = '<div class="grid">' + "".join(f'<div class="card"><b>{logo(a)}{a}</b><p>{T(t)}</p></div>' for a, t in PRIVACY.items()) + "</div>"
+llm += h3("Тарифы и лимиты", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "
           "он сопоставим по цене с личным, а данные остаются под контролем компании.")
-llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="on">' + T("Типы тарифов") + '</button>{SUBS_TABS}{SUBS_DL}</div>'
-        f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}</div>")
+llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="on">' + T("Типы тарифов") + '</button>{SUBS_TABS}'
+        '<button type="button">' + T("Отключение обучения") + '</button>{SUBS_DL}</div>'
+        f'<div class="pl-panel">{kinds}</div>' + "{SUBS_PANELS}" + f'<div class="pl-panel" hidden>{privacy}</div></div>')
 others = grid([
     ("DeepSeek", Tpl("Сильная китайская модель {m}. Бесплатный чат, веса можно скачать и запустить у себя.", m=model('DeepSeek', 'DeepSeek V4.1 Flash')), "https://chat.deepseek.com", "открытые веса"),
     ("Perplexity", "Поиск в интернете с источниками под каждым ответом.", "https://www.perplexity.ai"),
