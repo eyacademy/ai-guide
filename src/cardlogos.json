@@ -119,5 +119,12 @@
 "LLaMA Factory": "github.svg",
 "OpenAI Fine-tuning": "openai.svg",
 "Google Vertex AI": "vertexai-color.svg",
-"PocketPal": "github.svg"
+"PocketPal": "github.svg",
+"Grok Build": "grok.svg",
+"Claude Duet": "claude-color.svg",
+"Gemini Tasks": "gemini-color.svg",
+"Google Flow": "deepmind-color.svg",
+"Magnific": "sites/magnific.com.png",
+"HappyWan": "alibaba-color.svg",
+"Gemini Enterprise Agent Platform": "vertexai-color.svg"
 }

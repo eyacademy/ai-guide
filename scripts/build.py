@@ -248,6 +248,13 @@ def subscriptions(data):
         return "", "", {}
     cost = lambda n: cfg["base"]["response_usd"] * blend(n) / blend(base)
     short = lambda n: re.sub(r"^Claude ", "", n)
+    path = os.path.join(OUT, "data", "priors.json")
+    auto = json.load(open(path, encoding="utf-8")).get("shares") or {} if os.path.exists(path) else {}
+
+    def worth(pv, pl, name, share, cap=1):
+        """Dollars of API work a plan gives on a model: measured by Priors, else the estimate in plans.json."""
+        r = ((auto.get(priors_key(name)) or {}).get("plans") or {}).get(f'{pv["name"]} {pl["name"]}')
+        return pl["price"] / r * cap if r else pv["budget"] * pl["x"] * share
     rows, marks, limits, best = [], set(), {}, []
     for pv in cfg["providers"]:
         dot = (f'<img class="pl-lg" src="{BASE}logos/{pv["logo"]}" width="22" height="22" alt="">' if pv.get("logo")
@@ -258,7 +265,7 @@ def subscriptions(data):
         head = "".join(f'<th>{pl.get("short", pl["name"])}<br>${pl["price"]}</th>' for pl in pv["plans"])
         body = [f'<tr class="pl-lim"><td><b>{T(pv["limit_label"])}</b><small>{T(pv["limit_note"])}</small></td>'
                 + "".join(f'<td>{T(pl["limit"])}</td>' for pl in pv["plans"]) + "</tr>"]
-        resp, used, shares = {}, {}, {}
+        resp, used, shares, usds = {}, {}, {}, {}
         for m in pv["models"]:
             if "combo" in m:
                 f_, o_ = (used.get(x) for x in m["combo"])  # names the rows above actually used
@@ -280,7 +287,8 @@ def subscriptions(data):
                 title, cells, n = short(name), [], len(pv["plans"])
                 share = next((v for pat, v in (m.get("share_by") or {}).items() if re.search(pat, name)), m.get("share", 1))
                 shares[name] = (share, m.get("from", 0), m.get("free_from"))
-                resp[name] = [pv["budget"] * pl["x"] * share / cost(name) for pl in pv["plans"]]
+                usds[name] = [worth(pv, pl, name, share, m.get("cap", 1)) for pl in pv["plans"]]
+                resp[name] = [u / cost(name) for u in usds[name]]
                 free = m.get("free_from")
                 for i, pl in enumerate(pv["plans"]):
                     if free is not None and i == free:
@@ -292,20 +300,20 @@ def subscriptions(data):
                         continue
                     v, sub = resp[name][i], T(m.get("sub", ""))
                     if m.get("tasks"):
-                        sub = f"≈ {sp(rnd(pv['base_tasks'] * pl['x'] * cfg['base']['response_usd'] / cost(name)))} {T("задач")}"
+                        sub = f"≈ {sp(rnd(pv['base_tasks'] * usds[name][i] / pv['budget'] * cfg['base']['response_usd'] / cost(name)))} {T("задач")}"
                     if m.get("sub_first") and i == m.get("from", 0):
                         ref = resp.get(base)
-                        sub = T(m["sub_first"]).replace("{ratio}", f"{v / ref[i]:.0f}") if ref else ""
+                        sub = T(m["sub_first"]).replace("{ratio}", f"{v / ref[i]:.1f}".removesuffix(".0").replace(".", "," if LANG == "ru" else ".")) if ref else ""
                     cells.append(f'<td><b>≈ {sp(rnd(v))}</b>' + (f"<small>{sub}</small>" if sub else "") + "</td>")
             body.append(f'<tr><td><b>{title}</b><small>{T(m["role"])}</small></td>{"".join(cells)}</tr>')
         # Summary rows: the API equivalent on the model the plan is most generous with.
         plan_rows = []
         for i, pl in enumerate(pv["plans"]):
-            ok = [(sh, n) for n, (sh, frm, free) in shares.items() if i >= frm and not (free is not None and i >= free)]
-            share, top = max(ok, key=lambda x: x[0]) if ok else (1, None)
+            ok = [(usds[n][i], n) for n, (sh, frm, free) in shares.items() if i >= frm and not (free is not None and i >= free)]
+            usd, top = max(ok, key=lambda x: x[0]) if ok else (pv["budget"] * pl["x"], None)
             if i == len(pv["plans"]) - 1 and top:
                 best.append(f'{pv["name"]} — {short(top)}')
-            usd, star = pv["budget"] * pl["x"] * share, "**" if pl.get("rough") else "*" if pl.get("unofficial") else ""
+            star = "**" if pl.get("rough") else "*" if pl.get("unofficial") else ""
             marks.add(star)
             note = f' <small>({T(pl["note"])})</small>' if pl.get("note") else ""
             plan_rows.append(f'<tr><td><b>{pv["name"]} {pl["name"]}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
@@ -330,7 +338,7 @@ def subscriptions(data):
 
 
 RT = [("score", "Индекс интеллекта", [("score", "")],
-       "Общий индекс: 10 тестов на агентные задачи, программирование, знания и научное мышление."),
+       "Общий индекс: тесты на агентные задачи, программирование, знания и научное мышление."),
       ("know", "Надёжность знаний", [("hall", "Галлюцинации"), ("acc", "Точность"), ("omni", "Итоговый балл")],
        "Вопросы на знания: за верный ответ плюс, за выдуманный минус, за честное «не знаю» ноль."),
       ("field", "Отраслевые индексы", [("fin", "Финансы и учёт"), ("ops", "Стратегия и операции"), ("law", "Право"),

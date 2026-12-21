@@ -20,7 +20,7 @@
     {
       "name": "Claude",
       "color": "#d97757",
-      "budget": 1500,
+      "budget": 1180,
       "base_tasks": 100,
       "limit_label": "Лимит использования",
       "limit_note": "единый для всех моделей",
@@ -237,29 +237,29 @@
         "model": "^Claude Fable 5\\.2$",
         "basic": null,
         "top": [
-          0.0316,
+          0.0407,
           "Claude Max"
         ]
       },
       {
-        "model": "^Claude Opus 5\\.5$",
+        "model": "^Claude Opus 5\\.[56]$",
         "basic": [
-          0.0157,
+          0.017,
           "Claude Pro"
         ],
         "top": [
-          0.013,
+          0.0175,
           "Claude Max"
         ]
       },
       {
-        "model": "^Claude Sonnet 5\\.5$",
+        "model": "^Claude Sonnet 5\\.[56]$",
         "basic": [
-          0.025,
+          0.0239,
           "Claude Pro"
         ],
         "top": [
-          0.013,
+          0.0238,
           "Claude Max"
         ]
       },
@@ -270,7 +270,7 @@
           "ChatGPT Plus"
         ],
         "top": [
-          0.0218,
+          0.0192,
           "ChatGPT Pro 100"
         ]
       },
@@ -288,11 +288,11 @@
       {
         "model": "^GPT-6\\.2 Sol$",
         "basic": [
-          0.103,
+          0.1075,
           "ChatGPT Plus"
         ],
         "top": [
-          0.0515,
+          0.0459,
           "ChatGPT Pro 100"
         ]
       },
@@ -365,11 +365,11 @@
       {
         "model": "^Gemini 4 Neon$",
         "basic": [
-          0.0481,
+          0.0383,
           "Google AI Pro"
         ],
         "top": [
-          0.0416,
+          0.0383,
           "Google AI Ultra"
         ]
       },

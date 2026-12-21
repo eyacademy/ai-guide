@@ -54,7 +54,7 @@ EXTRA = globals().get("EXTRA") or {}
 
 
 # Speed and resolution variants of the same model: "Veo 3.1 Fast", "Kling 3.0 1080p".
-VARIANT = re.compile(r"\s+(fast|lite|mini|turbo|flex|klein|quality|preview|beta|\d{3,4}p)\b.*$", re.I)
+VARIANT = re.compile(r"\s+(sunburst|flare|fast|lite|mini|turbo|flex|klein|quality|preview|beta|\d{3,4}p)\b.*$", re.I)
 
 
 def _ver(name):
@@ -70,6 +70,8 @@ def media(kind, pattern, fallback):
         name = min(same, key=lambda n: (len(n.split()), hits.index(n)))
         at = re.search(pattern, name, re.I)          # drop a hosting prefix: "Dreamina Seedance 2.5"
         name = VARIANT.sub("", name[at.start():] if at else name)
+        if fallback and _ver(fallback) > top:        # the arena lags behind a release we already know of
+            name = fallback
     else:
         name = fallback
     if fallback and fallback in LOGO:
@@ -101,9 +103,9 @@ def placed(head, p, tail):
 # Plans and data policy per assistant: shown in its own tab and in the comparison table below.
 PLAN_ROWS = [("ChatGPT", "Free, Go $8, Plus $20, Pro от $100", "Да, отключается", "Business $20–25"),
              ("Claude", "Free, Pro $20, Max $100, Ultra $200", "По согласию пользователя; хранение до 5 лет", "Team $20–25"),
-             ("Gemini", "Free, AI Plus $5, AI Pro $20, Ultra от $100", "Да, отключается", "Google Workspace от $7, Gemini включён"),
-             ("Copilot", "Free, Microsoft 365 Personal $10, Premium $20", "Нет (в новом приложении)",
-              "Copilot Chat бесплатно с M365, Microsoft 365 Copilot $21–30 + лицензия M365")]
+             ("Gemini", "Free, AI Plus $5, AI Pro $20, Ultra от $100", "Да, отключается", "Gemini Team $20–25 или Google Workspace от $7, Gemini включён"),
+             ("Copilot", "Free, Microsoft 365 Personal $10, Premium $20, Pro $100", "Нет (в новом приложении)",
+              "Copilot Chat бесплатно с M365, Microsoft 365 Copilot $21–30; с декабря 2026 можно без лицензии M365")]
 PRIVACY = {
     "ChatGPT": "Settings → Data controls → выключить «Improve the model for everyone». Временные чаты не используются для обучения.",
     "Claude": "Settings → Privacy → выключить «Help improve Claude». Чаты в режиме инкогнито не используются для обучения.",
@@ -193,29 +195,30 @@ rating = ('<div class="chart">{RATING_TABS}<div class="rt-main"><div class="char
           '<div class="legend">{CHART_LEGEND}</div></div><div class="rt-value" hidden>{COMPARE}</div></div>'
           '<p class="src">' + T("Источник:") + ' <a href="https://artificialanalysis.ai" target="_blank" rel="noopener">Artificial Analysis</a></p>')
 out.append(sec("rating", "01", "Рейтинг моделей",
-               "Artificial Analysis Intelligence Index. Независимая лаборатория оценивает модели по 10 тестам: агентные задачи, программирование, знания, научное мышление. Чем выше балл, тем лучше модель справляется со сложной работой.",
+               "Artificial Analysis Intelligence Index. Независимая лаборатория оценивает модели по набору тестов: агентные задачи, программирование, знания, научное мышление. Чем выше балл, тем лучше модель справляется со сложной работой.",
                rating))
 
 # 3. chat
 v = ""
 v += vendor("OpenAI", "ChatGPT",
             "Универсальный помощник. Chat подходит для вопросов, текстов и файлов, Work берёт длинную задачу и возвращает готовые документы, таблицы и презентации. В приложении для компьютера есть режим Codex для работы с кодом. Самые сильные модели открыты в Work, Codex и платных тарифах.",
-            models("OpenAI", ["GPT-6 Astra", "GPT-6.1 Sol", "GPT-5.6 Terra", "GPT-6 Luna"]),
+            models("OpenAI", ["GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6.1 Terra", "GPT-6 Luna"]),
             [("Чат", "https://chatgpt.com", "chatgpt.com"),
-             ("Приложение для компьютера: Chat, Work, Codex", "https://openai.com/chatgpt/download/", "openai.com"),
+             ("Приложение для компьютера: Chat, Work, Codex", "https://chatgpt.com/download/", "chatgpt.com/download"),
              ("Codex в браузере", "https://chatgpt.com/codex", "chatgpt.com/codex"),
              ("API", "https://platform.openai.com", "platform.openai.com")])
 v += vendor("Anthropic", "Claude",
             "Точно понимает формулировку задачи и пишет естественным языком, поэтому текст требует меньше правок. Сильные стороны — программирование, длинные документы и длительная самостоятельная работа.",
-            models("Anthropic", ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Fable 5.1", "Claude Haiku 4.5"]),
+            models("Anthropic", ["Claude Fable 5.2", "Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"]),
             [("Чат", "https://claude.ai", "claude.ai"),
              ("Приложение для компьютера: Cowork, Claude Code", "https://claude.com/download", "claude.com/download"),
              ("Claude в Excel, Word и PowerPoint", "https://claude.com/claude-for-microsoft-365", "claude.com"),
              ("API", "https://platform.claude.com", "platform.claude.com")])
 v += vendor("Google", "Gemini",
             "Выбор для компаний на Google Workspace: встроен в Gmail, Docs, Sheets и Meet. Большое контекстное окно, удобен для объёмных документов.",
-            models("Google", ["Gemini 4 Argon", "Gemini 3.8 Flash", "Gemini 3.1 Pro"]),
+            models("Google", ["Gemini 4 Neon", "Gemini 4 Carbon", "Gemini Helium"]),
             [("Чат", "https://gemini.google.com/app", "gemini.google.com"),
+             ("Приложение для компьютера: Windows и macOS", "https://gemini.google/desktop/", "gemini.google/desktop"),
              ("Gemini Notebook (бывший NotebookLM)", "https://notebook.google.com", "notebook.google.com"),
              ("Gemini в Gmail, Docs и Sheets", "https://workspace.google.com/solutions/ai/", "workspace.google.com"),
              ("Google Labs: экспериментальные ИИ-инструменты", "https://labs.google", "labs.google"),
@@ -223,9 +226,9 @@ v += vendor("Google", "Gemini",
 v += vendor("Microsoft", "Copilot",
             "Выбор для компаний на Microsoft 365. Copilot Chat бесплатно входит в подписку M365: чат, файлы, поиск в интернете. Платный Microsoft 365 Copilot работает внутри Word, Excel, PowerPoint, Outlook и Teams и через Work IQ видит вашу почту, встречи и документы.",
             ["Microsoft 365 Copilot", "Copilot Chat"],
-            [("Microsoft 365 Copilot", "https://www.microsoft.com/en-us/microsoft-365/copilot", "microsoft.com"),
+            [("Microsoft 365 Copilot", "https://www.microsoft.com/en-us/copilot", "microsoft.com"),
              ("Copilot Chat для организаций", "https://www.microsoft.com/en-us/copilot/features/chat", "microsoft.com"),
-             ("Личный Copilot", "https://copilot.microsoft.com", "copilot.microsoft.com")])
+             ("Личный Copilot", "https://copilot.com", "copilot.com")])
 llm = v
 # Subscriptions: kinds, value, per-model limits and privacy in one tabbed block.
 # One table: the two kinds of plans side by side, no repeated cards.
@@ -246,12 +249,12 @@ llm += ('<div class="pl-box"><div class="pl-tabs"><button type="button" class="o
 others = grid([
     ("DeepSeek", Tpl("Сильная китайская модель {m}. Бесплатный чат, веса можно скачать и запустить у себя.", m=model('DeepSeek', 'DeepSeek V4.1 Flash')), "https://chat.deepseek.com", "открытые веса"),
     ("Perplexity", "Поиск в интернете с источниками под каждым ответом.", "https://www.perplexity.ai"),
-    ("Grok", Tpl("Модель {m} от SpaceXAI. Встроен в соцсеть X.", m=model('SpaceXAI', 'Grok 4.7')), "https://grok.com"),
+    ("Grok", Tpl("Модель {m} от SpaceXSI (бывшая xAI). Встроен в соцсеть X.", m=model('SpaceXAI', 'Grok 4.7')), "https://grok.com"),
     ("Genspark", "Чат, презентации, таблицы и исследования в одном месте.", "https://www.genspark.ai"),
     ("Meta AI", Tpl("Ассистент на модели {m}. В Казахстане удобнее всего через WhatsApp.", m=model('Meta', 'Muse Spark 1.3')), "https://www.meta.ai"),
     ("Mistral Vibe", "Европейский чат-бот, до мая 2026 назывался Le Chat.", "https://chat.mistral.ai", "открытые веса"),
     ("Qwen", Tpl("Модели Alibaba. Флагман {m}.", m=model('Alibaba', 'Qwen3.8 Max')), "https://chat.qwen.ai", "открытые веса"),
-    ("Z.ai (GLM)", Tpl("{m}, одна из сильнейших открытых моделей.", m=model('Z AI', 'GLM-5.3')), "https://chat.z.ai", "открытые веса"),
+    ("Z.ai (GLM)", Tpl("{m}, одна из сильнейших открытых моделей.", m=model('Z.ai', 'GLM-5.4')), "https://chat.z.ai", "открытые веса"),
     ("Kimi", Tpl("{m} от Moonshot AI. Запускает группу агентов для крупных задач.", m=model('Kimi', 'Kimi K3')), "https://www.kimi.com", "открытые веса"),
     ("t3.chat", "Одна подписка на модели разных компаний в одном окне.", "https://t3.chat"),
 ])
@@ -264,7 +267,7 @@ ag = h3("Агенты в рабочих чатах команды", "Агент 
 ag += grid([
     ("ChatGPT Workspace Agents", "Общие агенты команды: отчёты, ответы, подготовка документов. Работают в ChatGPT и Slack, по расписанию.", "https://chatgpt.com", "Business", True, "chatgpt.com"),
     ("Claude Tag", "Claude как участник Slack-канала: любой сотрудник упоминает @Claude и поручает задачу. Помнит контекст канала и напоминает о важных вопросах.", "https://claude.com/product/tag", "Team", True),
-    ("Copilot Agent Builder", "Простой агент внутри Microsoft 365: отвечает на вопросы и выполняет задачи по расписанию.", "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder", None, False, "learn.microsoft.com"),
+    ("Copilot Agent Builder", "Простой агент внутри Microsoft 365: отвечает на вопросы по вашим документам и инструкциям.", "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder", None, False, "learn.microsoft.com"),
     ("Copilot Studio", "Агенты, которые реагируют на события и выполняют действия во внешних системах.", "https://copilotstudio.microsoft.com"),
 ])
 ag += h3("Агенты на вашем компьютере", "Работают с вашими файлами, программами и браузером. Вы видите, что делает агент, и подтверждаете важные шаги.")
@@ -275,22 +278,23 @@ ag += grid([
 ])
 ag += h3("Агенты в облаке, 24/7", "Новый класс агентов: у каждого свой облачный компьютер с браузером. Ничего не нужно устанавливать, задачи выполняются даже при выключенном компьютере. Данные хранятся у поставщика.")
 ag += grid([
-    ("dots", "OpenAI, сентябрь 2026. Постоянные агенты на самой сильной модели OpenAI в ChatGPT, Slack и Teams. Работают в фоновом режиме и сами предлагают помощь.", "https://openai.com/index/introducing-dots/", "Pro", True, "openai.com"),
-    ("Grok Bot", "SpaceXAI, август 2026. Команда ботов на одном облачном компьютере. Задачу можно показать, и бот запомнит порядок действий.", "https://x.ai/bot", "SuperGrok", True, "x.ai/bot"),
-    ("Muse", "Meta, сентябрь 2026. Личный агент с отдельной виртуальной машиной. Агент Sentinel пропускает в интернет только одобренные действия.", "https://muse.ai", "только США", True),
-    ("Gemini Spark", "Google. Агент работает круглосуточно, задачи можно ставить письмом в Gmail.", "https://gemini.google/overview/agent/spark/", "доступен не во всех странах", True, "gemini.google"),
+    ("dots", "OpenAI, сентябрь 2026. Постоянные агенты в ChatGPT, Slack и Teams. Работают в фоновом режиме и сами предлагают помощь.", "https://openai.com/index/introducing-dots/", "Plus", True, "openai.com"),
+    ("Claude Duet", "Anthropic, декабрь 2026. Проактивный агент: следит за почтой и чатами, сам начинает задачи и спрашивает разрешения перед важными действиями.", "https://claude.com/product/claude-duet", "Pro", True, "claude.com"),
+    ("Grok Bot", "SpaceXSI, август 2026. Команда ботов на одном облачном компьютере. Задачу можно показать, и бот запомнит порядок действий.", "https://grok.com/product/bot", "Premium", True, "grok.com"),
+    ("Muse", "Meta, сентябрь 2026. Личный агент с отдельной виртуальной машиной. Агент Sentinel пропускает в интернет только одобренные действия.", "https://muse.ai", "доступен не во всех странах", True),
+    ("Gemini Tasks", "Google, бывший Gemini Spark. Выполняет задачи в фоновом режиме: почта, календарь, документы.", "https://gemini.google/overview/agent/spark/", "доступен не во всех странах", True, "gemini.google"),
 ])
 ag += h3("Агенты на сервере компании", "Открытый код: устанавливаются на ваш сервер или компьютер, данные не передаются поставщику. Работают с любой моделью, в том числе локальной. Установку и безопасность обеспечивает ИТ-отдел.")
 ag += grid([
-    ("OpenClaw", "Самый популярный открытый агент, около 390 тыс. звёзд на GitHub. Браузер, файлы, терминал; общается через WhatsApp, Telegram, Slack и другие мессенджеры.", "https://openclaw.ai", "открытый код", False),
-    ("Hermes Agent", "Nous Research. Устанавливается одной командой, сам создаёт навыки из выполненных задач и помнит контекст. 20+ каналов, включая Telegram и Teams.", "https://hermes-agent.nousresearch.com", "открытый код", False, "nousresearch.com"),
-    ("NVIDIA NemoClaw", "OpenClaw в защищённой среде NVIDIA с моделями Nemotron и правилами безопасности.", "https://www.nvidia.com/en-us/ai/nemoclaw/", "открытый код", False),
+    ("OpenClaw", "Самый популярный открытый агент, около 400 тыс. звёзд на GitHub. Браузер, файлы, терминал; общается через WhatsApp, Telegram, Slack и другие мессенджеры.", "https://openclaw.ai", "открытый код", False),
+    ("Hermes Agent", "Nous Research. Устанавливается одной командой, сам создаёт навыки из выполненных задач и помнит контекст. 20+ каналов, включая Telegram и Teams.", "https://hermesagent.com", "открытый код", False),
+    ("NVIDIA NemoClaw", "Открытые шаблоны NVIDIA для запуска OpenClaw, Hermes и других агентов в защищённой среде с правилами безопасности.", "https://www.nvidia.com/en-us/ai/nemoclaw/", "открытый код", False),
 ])
 ag += h3("Агенты для разработки")
 ag += grid([
     ("Codex", "Агент OpenAI для кода: режим в приложении ChatGPT и версия в браузере.", "https://chatgpt.com/codex", None, False, "chatgpt.com/codex"),
     ("Claude Code", "Агент Anthropic: терминал, IDE, приложение для компьютера, браузер.", "https://claude.com/product/claude-code"),
-    ("Cursor", "Редактор кода на базе VS Code со встроенными агентами.", "https://cursor.com"),
+    ("Grok Build", "Бывший Cursor, с августа 2026 принадлежит SpaceX. Редактор кода со встроенными агентами и версия для терминала.", "https://grok.com/product/build", None, False, "grok.com"),
     ("Google Antigravity", "Среда разработки Google, построенная вокруг агентов.", "https://antigravity.google"),
     ("GitHub Copilot", "Помощник и агент в IDE, терминале и на GitHub.", "https://github.com/features/copilot"),
     ("Devin Desktop", "Бывший Windsurf. Управляет локальными и облачными агентами Devin.", "https://devin.ai/desktop"),
@@ -299,7 +303,7 @@ ag += h3("MCP: подключение ИИ к вашим системам")
 ag += grid([
     ("Документация MCP", "Официальное описание протокола и примеры.", "https://modelcontextprotocol.io"),
     ("MCP Registry", "Официальный реестр публичных MCP-серверов.", "https://registry.modelcontextprotocol.io", None, False, "modelcontextprotocol.io"),
-    ("Smithery", "Каталог MCP-серверов с установкой в несколько кликов.", "https://smithery.ai"),
+    ("Smithery", "Каталог MCP-серверов, теперь часть Arcade.", "https://smithery.ai"),
     ("Glama", "Самый большой каталог MCP-серверов с поиском.", "https://glama.ai/mcp/servers"),
     ("mcp.so", "Большой открытый каталог MCP-серверов от сообщества.", "https://mcp.so"),
 ])
@@ -307,7 +311,7 @@ ag += '<p class="note">' + T("<b>Агенты и MCP-серверы действ
 ag += h3("Автоматизация без программирования", "Цепочки действий между сервисами: пришло письмо — ИИ его разобрал — задача появилась в CRM.")
 ag += grid([
     ("n8n", "Гибкий конструктор с ИИ-агентами. Можно развернуть на серверах компании.", "https://n8n.io"),
-    ("Zapier", "Облачная автоматизация для 9000+ приложений, свои агенты и MCP.", "https://zapier.com"),
+    ("Zapier", "Облачная автоматизация для 10 000+ приложений, свои агенты и MCP.", "https://zapier.com"),
     ("Make", "Визуальный конструктор сценариев с ветками и условиями.", "https://www.make.com/en", None, False, "make.com"),
 ])
 out.append(sec("agents", "03", "ИИ-агенты",
@@ -316,31 +320,30 @@ out.append(sec("agents", "03", "ИИ-агенты",
 # 5. media
 m = h3("Комплексные платформы", "Платформы, где в одной подписке собраны модели для изображений, видео и аудио.")
 m += grid([
-    ("Higgsfield", "Казахстанская компания-единорог: фото, видео и звук в одном сервисе. Ведущие модели (Seedance, Kling, Veo, Nano Banana, Wan) и собственные инструменты: Cinema Studio, Soul ID, Speak. Популярен у маркетологов для социальных сетей.", "https://higgsfield.ai", "из Казахстана"),
-    ("Adobe Firefly", "Модели Adobe, Google, OpenAI и FLUX в одной подписке, безопасно для коммерческого использования.", "https://firefly.adobe.com"),
-    ("Freepik", "Фотосток и ИИ-инструменты для картинок, видео и озвучки.", "https://www.freepik.com"),
+    ("Higgsfield", "Компания-единорог, основанная в Казахстане: фото, видео и звук в одном сервисе. Ведущие модели (Seedance, Kling, HappyWan, Nano Banana) и собственные инструменты: Cinema Studio, Soul ID. Популярен у маркетологов для социальных сетей.", "https://higgsfield.ai", "из Казахстана"),
+    ("Adobe Firefly", "Модели Adobe, Google, OpenAI и других в одной подписке. Для коммерческого использования безопасны собственные модели Firefly.", "https://firefly.adobe.com"),
+    ("Magnific", "Бывший Freepik. Фотосток и ИИ-инструменты для картинок, видео и озвучки.", "https://www.magnific.com"),
 ])
 m += h3("Изображения")
 m += grid([
-    (retitle("ChatGPT Images 2.5", media("image", r"^(GPT|ChatGPT) Image", "ChatGPT Images 2.5")),
+    (retitle("ChatGPT Images 2.5", re.sub(r"^GPT Image\b", "ChatGPT Images", media("image", r"^(GPT|ChatGPT) Image", "ChatGPT Images 2.6"))),
      "Генерация и точное редактирование прямо в ChatGPT. Читаемый текст на изображениях, в том числе на кириллице.", "https://chatgpt.com"),
     (retitle("Nano Banana 2 и Pro", media("image", r"^Nano Banana", "Nano Banana 2")),
-     "Модель Google для изображений, работает в приложении Gemini.", "https://deepmind.google/models/gemini-image/"),
+     "Модель Google для изображений, работает в приложении Gemini.", "https://deepmind.google/models/nano-banana/"),
     ("Midjourney", Tpl("Художественная генерация с сильным стилем. Версия {m}.", m=EXTRA.get('midjourney') or 'V8.2'), "https://www.midjourney.com"),
-    ("Grok Imagine", placed("Изображения и видео от SpaceXAI", place("image", r"grok|imagine", "картинок", "в топ-5 рейтинга Artificial Analysis"), "."), "https://grok.com/imagine"),
+    ("Grok Imagine", placed("Изображения и видео от SpaceXSI", place("image", r"grok|imagine", "картинок", "в топ-5 рейтинга Artificial Analysis"), "."), "https://grok.com/imagine"),
     ("FLUX", (lambda n: Tpl("Модели Black Forest Labs, актуальная {m}. Есть открытые веса и API.", m=n) if n else "Модели Black Forest Labs. Есть открытые веса и API.")(media("image", r"^FLUX", "")), "https://bfl.ai"),
 ])
 m += h3("Видео")
 m += grid([
-    (retitle("Veo 3.1 и Google Flow", Tpl("{m} и Google Flow", m=media('video', r'^Veo', 'Veo 3.1'))),
-     "Видео со звуком по тексту и изображениям. Flow — студия Google для монтажа сцен.", "https://flow.google.com"),
+    ("Google Flow", "Студия Google для создания видео со звуком и монтажа сцен. Работает на Gemini Omni Flash и Veo 3.1 Lite.", "https://flow.google.com"),
     (retitle("Gemini Omni Flash", media("video", r"^Gemini", "Gemini Omni Flash")),
      "Создание и правка видео в диалоге: «убери человека слева», «сделай закат».", "https://deepmind.google/models/gemini-omni/"),
     (retitle("Seedance 2.5", media("video", r"Seedance", "Seedance 2.5")),
      "Модель ByteDance: ролики до 30 секунд. Доступна в Dreamina (CapCut) и Higgsfield.", "https://dreamina.capcut.com"),
     ("Kling", Tpl("Реалистичное видео и «оживление» фото. Актуальная модель — {m}.", m=media('video', r'^Kling', 'Kling 3.0')), "https://kling.ai"),
-    (retitle("Wan 3.0", media("video", r"^Wan", "Wan 3.0")),
-     placed("Модель Alibaba", place("video", r"^Wan", "видео", "первое место в рейтинге видео Artificial Analysis"), ". Ролики до 30 секунд со звуком."), "https://wan.video"),
+    (retitle("Wan 3.0", media("video", r"^HappyWan", "HappyWan")),
+     placed("Модель Alibaba, преемник Wan 3.0", place("video", r"^HappyWan", "видео"), ". Ролики до 45 секунд со звуком."), "https://www.happywan.com"),
     ("Hailuo", Tpl("Модель {m}: ролики в 2K до 15 секунд со стереозвуком.", m=media('video', r'^(MiniMax|Hailuo)', 'MiniMax H3')), "https://hailuoai.video"),
     ("Runway", "Профессиональный видеоредактор с ИИ.", "https://runway.com"),
     ("CapCut", "Популярный видеоредактор с ИИ-инструментами: субтитры, эффекты, монтаж.", "https://www.capcut.com"),
@@ -354,13 +357,13 @@ m += grid([
 ])
 m += h3("Аудио и музыка")
 m += grid([
-    ("ElevenLabs", placed("Озвучка, клонирование голоса, дубляж", place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге"), ". Распознаёт казахскую речь."), "https://elevenlabs.io"),
-    ("Suno", Tpl("Песни и фоновая музыка по описанию. Версия {m}.", m=media('music', r'^Suno', 'Suno v6').replace('Suno ', '')), "https://suno.com"),
+    ("ElevenLabs", placed("Озвучка, клонирование голоса, дубляж", place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге"), ". Распознаёт и озвучивает казахскую речь."), "https://elevenlabs.io"),
+    ("Suno", Tpl("Песни и фоновая музыка по описанию. Версия {m}.", m=media('music', r'^Suno', 'Suno v6.1').replace('Suno ', '')), "https://suno.com"),
 ])
 m += h3("Дизайн")
 m += grid([
-    ("Canva", "Шаблоны и Canva AI: посты, баннеры, презентации.", "https://www.canva.com"),
-    ("Claude Design", "Слайды, одностраничники и прототипы по описанию. Экспорт в PPTX, PDF и Canva.", "https://claude.ai/design", None, False, "claude.ai/design"),
+    ("Canva", "Шаблоны и ИИ-агент Cora (сменяет Canva AI, доступ открывают постепенно): посты, баннеры, презентации.", "https://www.canva.com"),
+    ("Claude Design", "Слайды, одностраничники и прототипы по описанию, прямо в чате Claude. Экспорт в PPTX, PDF и Canva.", "https://claude.com/product/design", None, False, "claude.com"),
     ("Figma Make", "Кликабельный прототип интерфейса по описанию.", "https://www.figma.com/make/"),
 ])
 out.append(sec("media", "04", "Медиаконтент: изображения, видео, аудио",
@@ -400,7 +403,7 @@ c += grid([
     ("Anthropic", "Модели Claude.", "https://platform.claude.com"),
     ("Google AI Studio", "Модели Gemini, есть бесплатный лимит.", "https://aistudio.google.com"),
     ("OpenRouter", "Один ключ для сотен моделей разных компаний.", "https://openrouter.ai"),
-    ("Groq", "Очень быстрые ответы открытых моделей. Не путать с Grok от SpaceXAI: это разные компании.", "https://groq.com"),
+    ("Groq", "Очень быстрые ответы открытых моделей. Не путать с Grok от SpaceXSI: это разные компании.", "https://groq.com"),
     ("Cerebras", "Ещё одна платформа сверхбыстрых ответов, часто быстрее Groq по числу слов в секунду.", "https://www.cerebras.ai"),
     ("DeepSeek", "Одни из самых низких цен среди сильных моделей.", "https://platform.deepseek.com"),
 ])
@@ -429,36 +432,35 @@ c += h3("Оборудование", "Для работы модели на св�
 c += grid([
     ("NVIDIA DGX Spark", "Настольный ИИ-компьютер на Linux со 128 ГБ общей памяти.", "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"),
     ("NVIDIA RTX Spark", "Ноутбуки и компактные ПК на Windows: чип Grace Blackwell, до 128 ГБ общей памяти.", "https://nvidianews.nvidia.com/news/nvidia-microsoft-windows-pcs-agents-rtx-spark", "новое"),
-    ("Мини-ПК на AMD Ryzen AI Max+", "Более доступная альтернатива DGX Spark: до 128 ГБ памяти.", "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"),
-    ("Mac Studio", "Apple Silicon с большой общей памятью: тихий вариант для небольшой команды.", "https://www.apple.com/mac-studio/"),
+    ("Мини-ПК на AMD Ryzen AI Max+", "Альтернатива DGX Spark: до 128 ГБ памяти, в новом поколении до 192 ГБ.", "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"),
+    ("Mac Studio", "Apple Silicon с общей памятью до 512 ГБ: тихий вариант для небольшой команды.", "https://www.apple.com/mac-studio/"),
 ])
 c += h3("Дообучение моделей", "Нужно, когда важен строгий формат ответа или свой стиль. Чтобы ИИ просто отвечал по вашим документам, "
         "дообучение не нужно — для этого есть база знаний.")
 c += grid([
     ("Unsloth", "Дообучение на одной видеокарте: быстрее и экономнее обычного способа.", "https://unsloth.ai"),
-    ("LLaMA Factory", "Дообучение открытых моделей через интерфейс, без своего кода.", "https://github.com/hiyouga/LLaMA-Factory"),
-    ("OpenAI Fine-tuning", "Дообучение в облаке: достаточно загрузить примеры и запустить обучение, отдельные специалисты не нужны.", "https://platform.openai.com/docs/guides/fine-tuning", None, False, "platform.openai.com"),
-    ("Google Vertex AI", "Дообучение и запуск моделей в облаке Google.", "https://cloud.google.com/vertex-ai"),
+    ("LLaMA Factory", "Дообучение открытых моделей через интерфейс, без своего кода.", "https://github.com/hiyouga/LlamaFactory"),
+    ("Gemini Enterprise Agent Platform", "Бывший Vertex AI: дообучение и запуск моделей в облаке Google.", "https://cloud.google.com/products/gemini-enterprise-agent-platform", None, False, "cloud.google.com"),
 ])
 out.append(sec("company", "06", "Внедрение ИИ в компании", None, tabify(c)))
 
 # 8. detect
 d = h3("Изображения, видео и аудио", "Отсутствие метки не означает, что файл создан человеком.")
 d += grid([
-    ("SynthID Detector", "Проверяет фото, видео и аудио на скрытую метку ИИ от Google, OpenAI, NVIDIA и Kakao. Бесплатно, около 10 проверок в день.", "https://synthid.com", "новое"),
+    ("SynthID Detector", "Проверяет фото, видео и аудио на скрытую метку ИИ от Google, OpenAI, NVIDIA, Kakao, Apple и HeyGen. Бесплатно, около 10 проверок в день.", "https://synthid.com", "новое"),
 ])
 d += h3("Текст")
 d += grid([
     ("Pangram", "Детектор с самой низкой долей ложных срабатываний в независимых исследованиях.", "https://www.pangram.com"),
     ("GPTZero", "Популярный детектор, теперь часть Superhuman (Grammarly).", "https://gptzero.me"),
-    ("Originality.ai", "Детектор с настройкой допустимой доли ИИ-текста, проверка плагиата и фактов.", "https://originality.ai"),
+    ("Originality.ai", "Детектор показывает долю ИИ-текста, есть проверка плагиата и фактов.", "https://originality.ai"),
     ("Turnitin", "Стандарт проверки в университетах.", "https://www.turnitin.com/solutions/topics/ai-writing/", None, False, "turnitin.com"),
     ("Copyleaks", "Детектор и проверка плагиата на 30+ языках.", "https://copyleaks.com/ai-content-detector"),
 ])
 d += '<p class="note">' + T("<b>Результат детектора — не доказательство.</b> Детекторы часто принимают текст человека за ИИ-текст, особенно если автор пишет не на родном языке. Используйте его как основание для дополнительной проверки, а не как окончательный вывод.") + "</p>"
 d += h3("Проверка на плагиат")
 d += grid([
-    ("Grammarly", "Проверка плагиата бесплатно, полная версия в Grammarly Pro.", "https://www.grammarly.com/plagiarism-checker"),
+    ("Grammarly", "Проверка плагиата в платных тарифах, начиная с Grammarly Pro.", "https://www.grammarly.com/plagiarism-checker"),
     ("QuillBot", "Проверка на 100+ языках, входит в Premium.", "https://quillbot.com/plagiarism-checker"),
     ("Scribbr", "Проверка академических работ на технологии Turnitin.", "https://www.scribbr.com"),
 ])

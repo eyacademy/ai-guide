@@ -1,7 +1,7 @@
 """Share of the API price a task costs inside a subscription, as measured by Priors (mypriors.com).
 
 Writes _site/data/priors.json: {"updated", "source", "shares": {key: {"name", "date", "preliminary",
-"basic": [share, plan], "top": [share, plan]}}, "tasks": {"family|effort": {"time", "tokens"}},
+"basic": [share, plan], "top": [share, plan], "plans": {plan: share}}}, "tasks": {"family|effort": {"time", "tokens"}},
 "knowledge": {"family|effort": {"omni", "acc", "hall"}}}.
 build.py puts the shares over the hand-written figures in src/plans.json, which stay as the fallback,
 and uses the tasks (Artificial Analysis' seconds and output tokens per Intelligence Index task, as
@@ -22,6 +22,9 @@ PLANS = {
     "basic": {"Claude Pro": "Claude Pro", "ChatGPT Plus": "ChatGPT Plus", "Google AI Pro": "Google AI Pro", "X Premium": "X Premium"},
     "top": {"Claude Max 5x": "Claude Max", "ChatGPT Pro 10x": "ChatGPT Pro 100", "Google AI Ultra 5x": "Google AI Ultra", "X Super": "X Super"},
 }
+# Every plan of the "usage" and "limits" tables: the plan Priors measures -> its name in src/plans.json.
+TABLE = {"Claude Pro": "Claude Pro", "Claude Max 5x": "Claude Max", "Claude Ultra": "Claude Ultra", "ChatGPT Plus": "ChatGPT Plus",
+         "ChatGPT Pro 10x": "ChatGPT Pro 100", "ChatGPT Pro 20x": "ChatGPT Pro 200", "ChatGPT Pro 500": "ChatGPT Pro 500"}
 MIN_MODELS = 10   # fewer than this means the format changed, not that the plans vanished
 
 
@@ -84,9 +87,16 @@ def shares(snap):
             for tier, names in PLANS.items():
                 if p.get("plan") in names and 0 < r <= 1.2:
                     row[tier] = [round(r, 4), names[p["plan"]]]
+            if p.get("plan") in TABLE and 0 < r <= 1.2:
+                row.setdefault("plans", {})[TABLE[p["plan"]]] = round(r, 5)
         if row:
             row.update(name=models[mid]["name"], date=d.get("dataDate"), preliminary=bool(d.get("preliminary")))
             out[key(models[mid]["name"])] = row
+    # Priors and Artificial Analysis may name a line differently ("Gemini 4 Helium" and "Gemini Helium"): list both.
+    for v in snap["variants"]:
+        row, k = out.get(key((models.get(v["modelId"]) or {}).get("name") or "")), aa_key(v)
+        if row and k:
+            out.setdefault(key(k.split("|")[0]), row)
     return out
 
 
