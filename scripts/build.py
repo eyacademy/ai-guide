@@ -1,5 +1,5 @@
 import hashlib, html, json, math, os, re, runpy, shutil
-from datetime import datetime
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, "src"), os.path.join(ROOT, "_site")
@@ -332,6 +332,9 @@ def subscriptions(data):
            + T("Оценки по замерам пользователей на {when}: компании не публикуют лимиты в долларах.").replace("{when}", T(cfg["as_of"])))
     per_model = T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
                   "Числа пересчитываются каждый день по текущим ценам моделей.")
+    # A dated offer: the page is rebuilt every night, so the line disappears by itself.
+    if datetime.now(timezone.utc).date().isoformat() < "2027-01-04":
+        cap += " " + T("До 3 января 2027 лимиты платных тарифов Claude временно удвоены; в таблице обычные значения.")
     tabs = "".join(f'<button type="button">{n}</button>' for n in [T("Объём использования")] + [f'{T("Лимиты")} {n}' for n in limits])
     body = "".join(f'<div class="pl-panel" hidden>{t}<p class="src">{c}</p></div>' for t, c in [(summary, cap)] + [(t, per_model) for t in limits.values()])
     return tabs, body, limits
