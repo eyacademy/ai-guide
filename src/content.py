@@ -255,7 +255,7 @@ others = grid([
     ("Perplexity", "Поиск в интернете с источниками под каждым ответом. Агент Computer выполняет многошаговые задачи.", "https://www.perplexity.ai"),
     ("Grok", Tpl("Модель {m} от SpaceXSI (бывшая xAI). Встроен в соцсеть X.", m=model('SpaceXAI', 'Grok 4.7')), "https://grok.com"),
     ("Genspark", "Чат, презентации, таблицы и исследования в одном месте.", "https://www.genspark.ai"),
-    ("Meta AI", "Ассистент Meta на моделях Muse. В Казахстане удобнее всего через WhatsApp.", "https://www.meta.ai"),
+    ("Meta AI", "Ассистент Meta на моделях Muse. Встроен в WhatsApp, Instagram и Facebook.", "https://www.meta.ai"),
     ("Mistral Vibe", "Европейский помощник, бывший Le Chat: чат, рабочие задачи и код.", "https://chat.mistral.ai", "открытые веса"),
     ("Qwen", Tpl("Модели Alibaba. Флагман {m}, младшие модели открыты для скачивания.", m=model('Alibaba', 'Qwen4 Max')), "https://chat.qwen.ai"),
     ("Z.ai (GLM)", Tpl("Китайские модели GLM, флагман {m}. Веса части моделей открыты.", m=model('Z.ai', 'GLM-5.4')), "https://chat.z.ai"),
@@ -266,18 +266,13 @@ out.append(sec("llm", "02", "Чат-боты и модели",
                "Для большинства задач достаточно одного из четырёх сервисов ниже. У всех есть бесплатный тариф, но самые сильные модели доступны только в платных.", llm))
 
 # 4. agents
-ag = h3("Личные агенты", "Получают задачу и возвращают готовый результат: исследуют, работают с файлами и браузером, собирают документы, таблицы и презентации.")
-ag += grid([
-    ("ChatGPT", "Режим Work с декабря 2026 стал частью обычного чата. Для сложной задачи ChatGPT сам включает глубокие рассуждения, создаёт файлы и работает в браузере.", "https://chatgpt.com"),
-    ("Claude", "Режим Cowork стал частью обычного чата. Claude работает с файлами, программами и браузером, готовит docx, xlsx и pptx, выполняет задачи по расписанию.", "https://claude.com/product/cowork", "Pro", True, "claude.com"),
-    ("Gemini Tasks", "Google, бывший Gemini Spark. Выполняет задачи в фоновом режиме: почта, календарь, документы.", "https://gemini.google/overview/agent/spark/", "доступен не во всех странах", True, "gemini.google"),
-    ("Manus", "Универсальный агент: исследования, отчёты, сайты по одной задаче. Запускается по расписанию или по событию, например новому письму.", "https://manus.im"),
-])
-ag += h3("Проактивные агенты 24/7", "Работают постоянно, даже при выключенном компьютере, и сами предлагают помощь. Данные хранятся у поставщика.")
+ag = h3("Проактивные агенты 24/7", "Работают в облаке постоянно, даже при выключенном компьютере, и сами берутся за дела. Данные хранятся у поставщика. Разовую большую задачу можно дать и обычному чату ChatGPT или Claude.")
 ag += grid([
     ("dots", "OpenAI, сентябрь 2026. Постоянные агенты в ChatGPT, Slack и Teams: следят за вашими делами и берут на себя повторяющиеся задачи.", "https://chatgpt.com/dots", "Plus", True, "chatgpt.com/dots"),
     ("Claude Duet", "Anthropic, декабрь 2026. Проактивный агент: следит за почтой и чатами, сам начинает задачи и спрашивает разрешения перед важными действиями.", "https://claude.com/product/claude-duet", "Pro", True, "claude.com"),
     ("Grok Bot", "SpaceXSI, август 2026. Команда ботов на одном облачном компьютере. Задачу можно показать, и бот запомнит порядок действий.", "https://grok.com/product/bot", "Premium", True, "grok.com"),
+    ("Gemini Tasks", "Google, бывший Gemini Spark. Выполняет задачи в фоновом режиме: почта, календарь, документы.", "https://gemini.google/overview/agent/spark/", "доступен не во всех странах", True, "gemini.google"),
+    ("Manus", "Универсальный агент: исследования, отчёты, сайты по одной задаче. Запускается по расписанию или по событию, например новому письму.", "https://manus.im"),
     ("Muse", "Meta, сентябрь 2026. Личный агент с отдельной виртуальной машиной. Агент Sentinel пропускает в интернет только одобренные действия.", "https://muse.ai", "доступен не во всех странах", True),
 ])
 ag += h3("Агенты для команды", "Общие агенты и цепочки действий: пришло письмо — ИИ его разобрал — задача появилась в CRM.")
@@ -339,14 +334,15 @@ m += grid([
 ])
 m += h3("Генерация видео", "Видео по описанию или по фотографии. Почти все новые модели сразу создают звук и речь.")
 m += grid([
-    ("Google Flow", "Студия Google: видео со звуком, изображения и монтаж сцен. Работает на Gemini Omni Flash и Veo 3.1 Lite, правки можно просить словами: «убери человека слева». Доступна в Казахстане.", "https://flow.google.com"),
+    (retitle("Muse Video", media("video", r"^Muse Video", "Muse Video 2")),
+     placed("Модель Meta", place("video", r"^Muse Video", "видео"), ". Ролики до 30 секунд со звуком. Работает в приложении Muse и в Higgsfield."), "https://muse.ai"),
+    ("Google Flow", "Студия Google: видео со звуком, изображения и монтаж сцен. Работает на Gemini Omni Flash и Veo 3.1 Lite, правки можно просить словами: «убери человека слева».", "https://flow.google.com"),
     (retitle("Seedance 2.5", media("video", r"Seedance", "Seedance 2.6")),
      "Модель ByteDance: ролики до 30 секунд со звуком. Доступна в Dreamina (CapCut) и Higgsfield.", "https://dreamina.capcut.com"),
     ("Kling", Tpl("Реалистичное видео и «оживление» фото. Актуальная модель — {m}: ролики до 45 секунд со звуком.", m=media('video', r'^Kling', 'Kling 4.5 Preview')), "https://kling.ai"),
     (retitle("Wan 3.0", media("video", r"^HappyWan", "HappyWan")),
      placed("Модель Alibaba, преемник Wan 3.0", place("video", r"^HappyWan", "видео"), ". Ролики до 45 секунд со звуком."), "https://www.happywan.com"),
     ("PixVerse", placed("Ролики до 60 секунд со звуком", place("video", r"^PixVerse", "видео"), ". Работает в браузере и на телефоне."), "https://pixverse.ai"),
-    ("Hailuo", Tpl("Модель {m}: ролики в 2K до 15 секунд со стереозвуком.", m=media('video', r'^(MiniMax|Hailuo)', 'MiniMax H3')), "https://hailuoai.video"),
 ])
 m += h3("Монтаж, аватары и перевод", "Правка готового видео, говорящие аватары, субтитры и дубляж на другие языки.")
 m += grid([
@@ -358,7 +354,7 @@ m += grid([
 ])
 m += h3("Аудио и музыка")
 m += grid([
-    ("ElevenLabs", placed("Озвучка, клонирование голоса, дубляж", place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге"), ". 90+ языков: распознаёт и озвучивает казахскую речь."), "https://elevenlabs.io"),
+    ("ElevenLabs", placed("Озвучка, клонирование голоса, дубляж", place("speech", r"eleven", "речи", "лучшая модель речи в рейтинге"), ". Работает с речью на 90+ языках."), "https://elevenlabs.io"),
     ("Suno", Tpl("Песни и фоновая музыка по описанию. Версия {m}.", m=media('music', r'^Suno', 'Suno v6.1').replace('Suno ', '')), "https://suno.com"),
     ("Mureka", "Песни и музыка по описанию, альтернатива Suno.", "https://www.mureka.ai"),
 ])
@@ -401,16 +397,28 @@ out.append(sec("tools", "05", "Прикладные сервисы", None, tabif
 
 # 7. company
 c = ""
-c += h3("Поставщики API")
+c += h3("Поставщики API", "API подключает модель к вашей программе, сайту или боту. Оплата по объёму запросов.")
+c += sub("Напрямую у разработчика модели")
 c += grid([
     ("OpenAI", "Модели GPT. Вход через аккаунт ChatGPT.", "https://platform.openai.com"),
     ("Anthropic", "Модели Claude.", "https://platform.claude.com"),
     ("Google AI Studio", "Модели Gemini, есть бесплатный лимит.", "https://aistudio.google.com"),
-    ("OpenRouter", "Один ключ для сотен моделей разных компаний.", "https://openrouter.ai"),
-    ("Groq", "Очень быстрые ответы открытых моделей. Не путать с Grok от SpaceXSI: это разные компании.", "https://groq.com"),
-    ("Cerebras", "Ещё одна платформа сверхбыстрых ответов, часто быстрее Groq по числу слов в секунду.", "https://www.cerebras.ai"),
     ("DeepSeek", "Одни из самых низких цен среди сильных моделей.", "https://platform.deepseek.com"),
 ])
+c += sub("Один ключ для всех моделей и быстрые платформы")
+c += grid([
+    ("Vercel AI Gateway", "400+ моделей разных компаний по ценам разработчиков, без наценки. Каждый месяц $5 бесплатно, единый счёт и лимиты расходов.", "https://vercel.com/ai-gateway"),
+    ("OpenRouter", "Один ключ для сотен моделей, есть бесплатные. Цены разработчиков плюс 5,5% при пополнении счёта.", "https://openrouter.ai"),
+    ("Groq", "Очень быстрые ответы открытых моделей. Не путать с Grok от SpaceXSI: это разные компании.", "https://groq.com"),
+    ("Cerebras", "Ещё одна платформа сверхбыстрых ответов, часто быстрее Groq по числу слов в секунду.", "https://www.cerebras.ai"),
+])
+c += sub("Через облако компании: единый договор, права доступа, выбор региона")
+c += grid([
+    ("Amazon Bedrock", "Claude, модели OpenAI и открытые модели в облаке AWS.", "https://aws.amazon.com/bedrock/"),
+    ("Microsoft Foundry", "Модели OpenAI, Claude, Mistral, DeepSeek и тысячи других в облаке Azure.", "https://azure.microsoft.com/en-us/products/ai-foundry"),
+    ("Gemini Enterprise Agent Platform", "Бывший Vertex AI: дообучение и запуск моделей в облаке Google.", "https://cloud.google.com/products/gemini-enterprise-agent-platform", None, False, "cloud.google.com"),
+])
+c += '<p class="note">' + T("<b>Как платить меньше.</b> Пакетная обработка снижает цену вдвое, если ответ не нужен сразу; кэширование удешевляет повторяющийся текст запроса. В Claude Max, Claude Ultra и ChatGPT Pro входят ежемесячные кредиты на API. Данные из API по умолчанию не идут на обучение моделей, кроме бесплатного уровня Gemini API.") + "</p>"
 c += h3("Свой стек на сервере", "Когда данные нельзя передавать за пределы компании, ИИ разворачивают во внутренней инфраструктуре. Стек собирают по слоям: "
         "интерфейс для сотрудников, база знаний по документам, шлюз с лимитами и сам движок моделей.")
 c += grid([
@@ -430,11 +438,11 @@ c += grid([
     ("LM Studio", "Запуск моделей на компьютере в несколько кликов. Агент Bionic работает с документами и кодом.", "https://lmstudio.ai"),
     ("Ollama", "Запуск моделей из командной строки или приложения. Есть и облачные модели: для закрытых данных выбирайте локальные.", "https://ollama.com"),
     ("Jan", "Бесплатная программа с открытым кодом для Windows, Mac и Linux.", "https://www.jan.ai"),
-    '<div class="card"><b>' + logo("PocketPal") + 'PocketPal</b><p>' + T("Небольшие модели на телефоне, без интернета.") + '</p><small><a href="https://play.google.com/store/apps/details?id=com.pocketpalai" target="_blank" rel="noopener" style="text-decoration:underline">Android</a> · <a href="https://apps.apple.com/kz/app/pocketpal-ai/id6502579498" target="_blank" rel="noopener" style="text-decoration:underline">iOS</a></small></div>',
+    '<div class="card"><b>' + logo("PocketPal") + 'PocketPal</b><p>' + T("Небольшие модели на телефоне, без интернета.") + '</p><small><a href="https://play.google.com/store/apps/details?id=com.pocketpalai" target="_blank" rel="noopener" style="text-decoration:underline">Android</a> · <a href="https://apps.apple.com/app/pocketpal-ai/id6502579498" target="_blank" rel="noopener" style="text-decoration:underline">iOS</a></small></div>',
 ])
 c += h3("Оборудование", "Для работы модели на своём оборудовании нужна общая память: чем её больше, тем крупнее модель можно запустить.")
 c += grid([
-    ("NVIDIA DGX Spark", "Настольный ИИ-компьютер на Linux со 128 ГБ общей памяти.", "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"),
+    ("NVIDIA DGX Spark", "Настольный ИИ-компьютер на Linux с 64 или 128 ГБ общей памяти.", "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"),
     ("NVIDIA RTX Spark", "Ноутбуки и компактные ПК на Windows: чип Grace Blackwell, до 128 ГБ общей памяти.", "https://nvidianews.nvidia.com/news/nvidia-microsoft-windows-pcs-agents-rtx-spark", "новое"),
     ("Мини-ПК на AMD Ryzen AI Max+", "Альтернатива DGX Spark: до 128 ГБ памяти, в новом поколении до 192 ГБ.", "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"),
     ("Mac Studio", "Apple Silicon с общей памятью до 512 ГБ: тихий вариант для небольшой команды.", "https://www.apple.com/mac-studio/"),
@@ -451,11 +459,13 @@ out.append(sec("company", "06", "Внедрение ИИ в компании", N
 # 8. detect
 d = h3("Изображения, видео и аудио", "Отсутствие метки не означает, что файл создан человеком.")
 d += grid([
-    ("SynthID Detector", "Проверяет фото, видео и аудио на скрытую метку ИИ от Google, OpenAI, NVIDIA, Kakao, Apple и HeyGen, а также на данные о происхождении файла (C2PA). Бесплатно.", "https://synthid.com", "новое"),
+    ("SynthID Detector", "Проверяет фото, видео и аудио на скрытую метку ИИ от Google, OpenAI, NVIDIA, Kakao, Apple и HeyGen, а также на данные о происхождении файла (C2PA). Бесплатно.", "https://synthid.com"),
+    ("Content Credentials", "Показывает подпись файла: какой программой он создан и что в нём меняли. Бесплатно, работает, если подпись сохранилась.", "https://verify.contentauthenticity.org", None, False, "contentauthenticity.org"),
+    ("Hive Detect", "Ищет признаки генерации в самом изображении, видео или звуке, даже без метки. Есть бесплатная проверка.", "https://hivemoderation.com/ai-generated-content-detection"),
 ])
 d += h3("Текст")
 d += grid([
-    ("Pangram", "Детектор с низкой долей ложных срабатываний в независимых исследованиях. Поддерживает русский, есть бесплатные проверки.", "https://www.pangram.com"),
+    ("Pangram", "Лидер независимых сравнений по точности и редким ложным срабатываниям. Текст, изображения и видео, 20 бесплатных проверок в день, есть русский язык.", "https://www.pangram.com"),
     ("GPTZero", "Популярный детектор, теперь часть Superhuman (Grammarly).", "https://gptzero.me"),
     ("Originality.ai", "Детектор показывает долю ИИ-текста, есть проверка плагиата и фактов.", "https://originality.ai"),
     ("Turnitin", "Стандарт проверки в университетах.", "https://www.turnitin.com/solutions/topics/ai-writing/", None, False, "turnitin.com"),
@@ -466,7 +476,7 @@ d += h3("Проверка на плагиат")
 d += grid([
     ("Grammarly", "Проверка плагиата в платных тарифах, начиная с Grammarly Pro.", "https://www.grammarly.com/plagiarism-checker"),
     ("QuillBot", "Проверка на 100+ языках, входит в Premium.", "https://quillbot.com/plagiarism-checker"),
-    ("Антиплагиат.ру", "Проверка на заимствования и ИИ-текст, работает с русским языком. Есть бесплатная проверка.", "https://antiplagiat.ru"),
+    ("Scribbr", "Проверка академических работ на технологии Turnitin.", "https://www.scribbr.com"),
 ])
 out.append(sec("detect", "07", "Детекторы ИИ-контента", None, tabify(d)))
 

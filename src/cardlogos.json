@@ -135,5 +135,10 @@
 "ChatGPT Slides": "openai.svg",
 "Claude Docs, Slides, Sheets": "claude-color.svg",
 "Copilot в Word, Excel и PowerPoint": "copilot-color.svg",
-"Антиплагиат.ру": "sites/antiplagiat.ru.png"
+"Vercel AI Gateway": "vercel.svg",
+"Amazon Bedrock": "bedrock-color.svg",
+"Microsoft Foundry": "azureai-color.svg",
+"Content Credentials": "sites/contentcredentials.png",
+"Hive Detect": "sites/hivemoderation.com.png",
+"Muse Video": "muse-color.svg"
 }

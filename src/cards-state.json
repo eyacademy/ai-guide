@@ -1,0 +1,555 @@
+{
+ "checked": "2026-12-22",
+ "cards": {
+  "https://aistudio.google.com": {
+   "to": "aistudio.google.com/welcome",
+   "title": "Google AI Studio | Build with the Gemini API",
+   "about": "The fastest path from prompt to production with Gemini"
+  },
+  "https://aistudio.google.com/apps": {
+   "to": "accounts.google.com/v3/signin/identifier",
+   "title": "Sign in - Google Accounts",
+   "about": ""
+  },
+  "https://antigravity.google": {
+   "to": "antigravity.google",
+   "title": "Google Antigravity — AI Agent Platform for Coding & Work",
+   "about": "Build, verify, and run Gemini-powered AI agents with Google Antigravity. Available free on macOS, Windows, and Linux as a Desktop App, IDE, CLI, and Python SDK."
+  },
+  "https://aws.amazon.com/bedrock/": {
+   "to": "aws.amazon.com/bedrock",
+   "title": "Amazon Bedrock – Build genAI applications and agents at production scale – AWS",
+   "about": "Amazon Bedrock: The platform for building generative AI applications and agents at production scale"
+  },
+  "https://azure.microsoft.com/en-us/products/ai-foundry": {
+   "to": "azure.microsoft.com/en-us/products/ai-foundry",
+   "title": "Microsoft Foundry | Microsoft Azure",
+   "about": "Kickstart innovation with Microsoft Foundry, the AI app and agent factory designed to accelerate AI-driven, cloud-native development across industries."
+  },
+  "https://base44.com": {
+   "to": "base44.com",
+   "title": "Turn an Idea Into a Working App or Website with AI | Base44",
+   "about": "Base44 is a no-code AI development platform that turns builders’ ideas into fully functional apps and websites — no coding required."
+  },
+  "https://bfl.ai": {
+   "to": "bfl.ai",
+   "title": "Black Forest Labs: Unified intelligence for the creative and physical world",
+   "about": "One foundation that understands how the world works, applied to creative tools and the robots we deploy in factories. FLUX models for image and video generation and editing, by API, in FLUX Studio or licensed to self-host."
+  },
+  "https://chat.qwen.ai": {
+   "to": "chat.qwen.ai",
+   "title": "Qwen",
+   "about": ""
+  },
+  "https://chat.z.ai": {
+   "to": "chat.z.ai",
+   "title": "Z.ai - Advanced AI Chatbot & Agent powered by GLM-5.3-Flash",
+   "about": "Meet Z.ai, the AI assistant powered by GLM-5.3-Flash. Build websites, write code, handle long-horizon tasks, and get instant answers. Fast, smart, and reliable."
+  },
+  "https://chatgpt.com": {
+   "to": "chatgpt.com",
+   "title": "ChatGPT: Chat, Work, Create & Code with AI",
+   "about": "Use ChatGPT to answer questions, write, create images, complete work, and code—all in one place. Get started for free or download the app."
+  },
+  "https://chatgpt.com/codex": {
+   "to": "chatgpt.com/codex",
+   "title": "Codex in ChatGPT | AI Coding Agents for Software Engineering",
+   "about": "Codex in ChatGPT helps engineering teams build faster with AI coding agents. Complete pull requests, refactors, code reviews, automations, and more across parallel workflows."
+  },
+  "https://chatgpt.com/dots": {
+   "to": "chatgpt.com/dots",
+   "title": "Meet your dot, your personal AI assistant | ChatGPT",
+   "about": "Meet your dot in ChatGPT. It gets to know how you work, spots what needs attention, and keeps tasks moving for you across work and everyday life."
+  },
+  "https://chatgpt.com/download/": {
+   "to": "chatgpt.com/download",
+   "title": "Download ChatGPT",
+   "about": "Download the ChatGPT app for Windows, Mac, iPhone, and Android. Hand off tasks, access Codex, use voice conversations, create images, and connect your files and apps."
+  },
+  "https://chatgpt.com/features/slides/": {
+   "to": "chatgpt.com/features/slides",
+   "title": "ChatGPT Slides | Create, edit, and chat with presentations",
+   "about": "Create slides with your team and ChatGPT. Edit and comment together, then present in ChatGPT or export to PowerPoint or Google Slides."
+  },
+  "https://claude.com/claude-for-microsoft-365": {
+   "to": "claude.com/claude-for-microsoft-365",
+   "title": "Claude for Microsoft 365 | Claude by Anthropic",
+   "about": "Claude works inside Excel, PowerPoint, Word, and Outlook. Edit your files, carry context across all four apps, and stay in control of every change."
+  },
+  "https://claude.com/download": {
+   "to": "claude.com/download",
+   "title": "Download Claude | Claude by Anthropic",
+   "about": "Download Claude apps for Mac, Windows, iOS, and Android. Install extensions for Chrome, Excel, PowerPoint, and Slack."
+  },
+  "https://claude.com/features/artifacts": {
+   "to": "claude.com/features/artifacts",
+   "title": "Claude Artifacts | Claude by Anthropic",
+   "about": "Make docs, decks, spreadsheets, whiteboards, designs, dashboards and animated explainers anywhere you work with Claude."
+  },
+  "https://claude.com/product/claude-code": {
+   "to": "claude.com/product/claude-code",
+   "title": "Claude Code by Anthropic | AI coding agent and assistant",
+   "about": "Claude Code understands your codebase, edits files, runs commands, and helps you ship faster. It’s Anthropic’s agentic coding tool for your terminal and IDE."
+  },
+  "https://claude.com/product/claude-duet": {
+   "to": "claude.com/product/claude-duet",
+   "title": "Claude Duet | Proactive AI agent for work",
+   "about": "Claude Duet is a proactive AI agent for professionals. It comes to you first, picks up tasks before you ask, and keeps work moving while you’re away."
+  },
+  "https://claude.com/product/design": {
+   "to": "claude.com/product/design",
+   "title": "Claude Design | More than an AI design assistant",
+   "about": "Describe a visual and Claude builds a first version, on brand. Refine, share, or hand off to the tools you use. You're the designer, start to finish."
+  },
+  "https://claude.com/product/tag": {
+   "to": "claude.com/product/tag",
+   "title": "Claude Tag | Add @Claude in any Slack thread",
+   "about": "Add Claude to Slack and tag it in any thread. It reads the room, takes on tasks, and posts back for everyone to see. Available on Team and Enterprise plans."
+  },
+  "https://cloud.google.com/products/gemini-enterprise-agent-platform": {
+   "to": "cloud.google.com/gemini/platform",
+   "title": "Gemini platform and APIs for enterprise builders | Google Cloud",
+   "about": "Build your business on the Gemini platform: an open platform to build with frontier models, grounded in your data, and governed by Google Cloud."
+  },
+  "https://copilot.com": {
+   "to": "copilot.com",
+   "title": "Microsoft Copilot | Sign in",
+   "about": "Microsoft Copilot is AI built to help you get things done. Create, brainstorm, learn, and solve problems with AI chat that works across your day."
+  },
+  "https://copilotstudio.microsoft.com": {
+   "to": "copilotstudio.microsoft.com",
+   "title": "Microsoft Copilot Studio",
+   "about": ""
+  },
+  "https://copyleaks.com/ai-content-detector": {
+   "to": "copyleaks.com/ai-detector",
+   "title": "AI Detector - Free AI Checker for ChatGPT, GPT-6, Gemini & More",
+   "about": "Try AI Detector by Copyleaks for unmatched accuracy across all LLMs including ChatGPT, GPT-6 & Gemini."
+  },
+  "https://deepmind.google/models/nano-banana/": {
+   "to": "deepmind.google/models/nano-banana",
+   "title": "",
+   "about": ""
+  },
+  "https://devin.ai/desktop": {
+   "to": "devin.ai/desktop",
+   "title": "Devin Desktop | Devin",
+   "about": "Manage any agent, locally or in the cloud, from one command center. Plan, review, and ship with a team of agents."
+  },
+  "https://docs.vllm.ai": {
+   "to": "docs.vllm.ai/en/latest",
+   "title": "vLLM",
+   "about": ""
+  },
+  "https://dreamina.capcut.com": {
+   "to": "dreamina.capcut.com",
+   "title": "Dreamina: AI-Native Creative Platform for Video & Image",
+   "about": "Dreamina is an AI creative suite for videos, images, short dramas, and audio. Generate and edit production-ready visuals with multiple AI models in one place."
+  },
+  "https://elevenlabs.io": {
+   "to": "elevenlabs.io",
+   "title": "Free AI Voice Generator & Voice Agents Platform | ElevenLabs",
+   "about": "Create lifelike speech with our AI voice generator and voice agents platform. Access 17,500+ voices in 90+ languages with secure APIs and SDKs."
+  },
+  "https://fireflies.ai": {
+   "to": "fireflies.ai",
+   "title": "Fireflies.ai | AI Teammate for Meetings, Email & Slack",
+   "about": "Meet Fred, the Fireflies AI teammate. Fred records, transcribes and summarizes meetings, catches you up on email and answers your questions in Slack."
+  },
+  "https://firefly.adobe.com": {
+   "to": "firefly.adobe.com",
+   "title": "Adobe Firefly: Your all-in-one AI creative studio",
+   "about": "Firefly gives you the speed, control, and creative freedom to go from idea to high-quality content. Generate images, video, audio and more with 30+ AI models, all in one place."
+  },
+  "https://flow.google.com": {
+   "to": "flow.google.com",
+   "title": "Google Flow - AI Creative Studio for Video, Images & Custom Tools",
+   "about": "Try Google Flow, the ultimate AI for creatives. Transform ideas into reality using Google’s advanced generative models for cinematic video, images, & tools."
+  },
+  "https://gemini.google.com/app": {
+   "to": "gemini.google.com/app",
+   "title": "‎Google Gemini",
+   "about": "Meet Gemini, Google’s AI assistant. Get help with writing, planning, brainstorming, and more. Experience the power of generative AI."
+  },
+  "https://gemini.google/desktop/": {
+   "to": "gemini.google/desktop",
+   "title": "Gemini for desktop: download the AI app for Windows & macOS",
+   "about": "Download Gemini for desktop on Windows and macOS. A native AI assistant with global shortcuts and automation to help you research, write, and summarize files."
+  },
+  "https://gemini.google/overview/agent/spark/": {
+   "to": "gemini.google/overview/productivity",
+   "title": "Tasks in Gemini: Automate Daily Tasks & Workflows",
+   "about": "Hand off your to-do list with Tasks in Gemini. Automate workflows across Gmail, Calendar, and Docs, or text, email, and have it call local businesses."
+  },
+  "https://github.com/features/copilot": {
+   "to": "github.com/features/copilot",
+   "title": "GitHub Copilot · Your AI coding agent · GitHub · GitHub",
+   "about": "GitHub Copilot works every step of the way, from an open issue to reviewing and merging a pull request. Use it in your editor, the terminal, on your desktop, and on GitHub."
+  },
+  "https://github.com/hiyouga/LlamaFactory": {
+   "to": "github.com/hiyouga/llamafactory",
+   "title": "GitHub - hiyouga/LlamaFactory: Unified Efficient Fine-Tuning of 100+ LLMs & VLMs (ACL 2024) · GitHub",
+   "about": "Unified Efficient Fine-Tuning of 100+ LLMs & VLMs (ACL 2024) - hiyouga/LlamaFactory"
+  },
+  "https://github.com/pgvector/pgvector": {
+   "to": "github.com/pgvector/pgvector",
+   "title": "GitHub - pgvector/pgvector: Open-source vector similarity search for Postgres · GitHub",
+   "about": "Open-source vector similarity search for Postgres. Contribute to pgvector/pgvector development by creating an account on GitHub."
+  },
+  "https://glama.ai/mcp/servers": {
+   "to": "glama.ai/mcp/servers",
+   "title": "Open-Source MCP Servers – 149,870 in the Glama Registry | Glama",
+   "about": "Everything MCP – servers updated daily. The most comprehensive registry of Model Context Protocol (MCP) servers, clients, tools, and integrations."
+  },
+  "https://gptzero.me": {
+   "to": "gptzero.me",
+   "title": "AI Detector - Free AI Checker for ChatGPT, GPT-6 & Gemini",
+   "about": "Best free AI detector - simply paste your text to instantly get an overall AI score and advanced sentence by sentence detection."
+  },
+  "https://grok.com": {
+   "to": "grok.com",
+   "title": "Grok",
+   "about": "Grok is an AI assistant built by SpaceXSI. Chat, create images, write code, and get real-time answers from the web and X."
+  },
+  "https://grok.com/imagine": {
+   "to": "grok.com/imagine",
+   "title": "Grok Imagine",
+   "about": "Grok Imagine by SpaceXSI is an AI image and video generator. Create and edit images, animate them into videos, and iterate fast with Imagine Agent Mode."
+  },
+  "https://grok.com/product/bot": {
+   "to": "grok.com/product/bot",
+   "title": "Grok Bot: AI teammates that get work done | Grok",
+   "about": "Grok Bot is your team of always-on AI teammates. Bots can sign in to your tools, use them just like you do, and come back with finished work."
+  },
+  "https://grok.com/product/build": {
+   "to": "grok.com/product/build",
+   "title": "Grok Build: Autonomous AI coding agents | Grok",
+   "about": "Build your AI software factory. Designed for teams and agents to build software together: plan in shared projects, scale with cloud agents, and ship securely to production."
+  },
+  "https://groq.com": {
+   "to": "groq.com",
+   "title": "Groq | Fast, Secure, Reliable AI Infrastructure",
+   "about": "Groq is the AI cloud built for speed, security and reliability. Fast, secure and reliable inference for production AI, from the company that invented the LPU. Millions of developers run trillions of tokens on Groq every week."
+  },
+  "https://help.openai.com/en/articles/20001339": {
+   "to": "help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+   "title": "Creating and using ChatGPT Sites | OpenAI Help Center",
+   "about": "Create, edit, publish, share, and manage Sites in ChatGPT."
+  },
+  "https://hermesagent.com": {
+   "to": "hermesagent.com",
+   "title": "Hermes AI Agent by Nous Research | Official Site",
+   "about": "The official Hermes Agent from Nous Research. A free, open-source AI agent with memory and skills. Download for Mac, Windows or Linux."
+  },
+  "https://higgsfield.ai": {
+   "to": "higgsfield.ai",
+   "title": "Higgsfield AI — AI-native creative suite",
+   "about": "Create images, videos, and voice content with Higgsfield AI from text prompts or references. Edit and upscale media, automate creative workflows with its AI agent, and generate content on web and mobile."
+  },
+  "https://hivemoderation.com/ai-generated-content-detection": {
+   "to": "hivemoderation.com/ai-generated-content-detection",
+   "title": "AI-Generated Content Detection | Hive",
+   "about": "Upload images, videos, or audio for frame-by-frame AI-Generated and Deepfake detection with probability scores."
+  },
+  "https://huggingface.co": {
+   "to": "huggingface.co",
+   "title": "Hugging Face – The AI community building the future.",
+   "about": "We’re on a journey to advance and democratize artificial intelligence through open source and open science."
+  },
+  "https://kling.ai": {
+   "to": "kling.ai",
+   "title": "Kling AI: Next-Gen AI Video & Image Generator",
+   "about": "Create high-quality AI videos and images with Kling AI. Turn text, images, and references into multimodal creative content in one studio."
+  },
+  "https://labs.google": {
+   "to": "labs.google",
+   "title": "Google Labs: Google's home for AI experiments",
+   "about": "Stay up to date with the latest Google AI experiments, innovative tools, and technology. Explore the future of AI responsibly with Google Labs."
+  },
+  "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder": {
+   "to": "learn.microsoft.com/en-us/plugins/agent-builder",
+   "title": "Agent Builder overview | Microsoft Learn",
+   "about": "Learn how to use Agent Builder to build declarative agents for Microsoft 365 Copilot."
+  },
+  "https://lmstudio.ai": {
+   "to": "lmstudio.ai",
+   "title": "LM Studio Bionic - Agent for Work and Code",
+   "about": "Bionic is LM Studio's agent for work and code. Create documents, slides, PDFs, and software with local or frontier open models."
+  },
+  "https://manus.im": {
+   "to": "manus.im",
+   "title": "Manus: Hands On AI",
+   "about": "Manus is the action engine that goes beyond answers to execute tasks, automate workflows, and extend your human reach."
+  },
+  "https://modelcontextprotocol.io": {
+   "to": "modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+   "title": "What is the Model Context Protocol (MCP)? - Model Context Protocol",
+   "about": ""
+  },
+  "https://muse.ai": {
+   "to": "muse.ai",
+   "title": "Muse — Your Personal AI Agent from Meta",
+   "about": "Try Muse, your personal AI agent that gets things done. Give Muse a goal or an everyday task and it handles the rest, from finances and health to shopping and the people you care about."
+  },
+  "https://n8n.io": {
+   "to": "n8n.io",
+   "title": "AI Workflow Automation Platform - n8n",
+   "about": "n8n is a workflow automation platform that uniquely combines AI capabilities with business process automation, giving technical teams the flexibility of code with the speed of no-code."
+  },
+  "https://notebook.google.com": {
+   "to": "notebook.google.com",
+   "title": "Gemini Notebook",
+   "about": "Use the power of AI for quick summarization and note taking, Gemini Notebook is your powerful virtual research assistant rooted in information you can trust."
+  },
+  "https://nvidianews.nvidia.com/news/nvidia-microsoft-windows-pcs-agents-rtx-spark": {
+   "to": "nvidianews.nvidia.com/news/nvidia-microsoft-windows-pcs-agents-rtx-spark",
+   "title": "NVIDIA and Microsoft Reinvent Windows PCs for the Age of Personal AI | NVIDIA Newsroom",
+   "about": "NVIDIA today unveiled NVIDIA RTX Spark™, a new superchip that reinvents Windows PCs for the era of personal AI agents — offering a new class of computer that moves from tool to teammate."
+  },
+  "https://ollama.com": {
+   "to": "ollama.com",
+   "title": "Ollama · Ready for work",
+   "about": "The most private and reliable way to build with open models. Run locally or in the cloud on macOS, Windows, and Linux."
+  },
+  "https://openclaw.ai": {
+   "to": "openclaw.ai",
+   "title": "OpenClaw — Open-Source AI Assistant",
+   "about": "OpenClaw is an open-source AI agent that uses a computer to get work done. Build websites, automate your work and collaborate with your team from the app or a chat."
+  },
+  "https://openrouter.ai": {
+   "to": "openrouter.ai",
+   "title": "OpenRouter",
+   "about": "The unified interface for every model. Find the best models & prices for your prompts"
+  },
+  "https://openwebui.com": {
+   "to": "openwebui.com",
+   "title": "Open WebUI: Self-Hosted AI Platform",
+   "about": "Run AI on your own terms. Connect any model, extend with code, and protect what matters without compromise."
+  },
+  "https://originality.ai": {
+   "to": "originality.ai",
+   "title": "AI Detector - Accurate AI Checker for ChatGPT, GPT-5 & Gemini",
+   "about": "Run a free AI detection scan at Originality.ai."
+  },
+  "https://pixverse.ai": {
+   "to": "pixverse.ai/en",
+   "title": "The Generative Core for AI Video & Interactive Worlds | PixVerse AI",
+   "about": "Proprietary AI research in video generation and production, extended into real-time worlds. Create with PixVerse Web, Canvas, CLI and Plugin."
+  },
+  "https://platform.claude.com": {
+   "to": "platform.claude.com",
+   "title": "Claude Platform",
+   "about": "Build on the Claude Platform"
+  },
+  "https://platform.openai.com": {
+   "to": "platform.openai.com",
+   "title": "OpenAI Platform",
+   "about": ""
+  },
+  "https://qdrant.tech": {
+   "to": "qdrant.tech",
+   "title": "Qdrant - Vector Search Engine",
+   "about": "Qdrant is an Open-Source Vector Search Engine written in Rust. It provides fast and scalable vector similarity search service with convenient API."
+  },
+  "https://ragflow.io": {
+   "to": "ragflow.io",
+   "title": "RAGFlow",
+   "about": "Build a superior context layer for AI agents - Empower your AI agents through the leading open-source RAG engine, delivering reliable context and an integrated agent platform, built for enterprise."
+  },
+  "https://registry.modelcontextprotocol.io": {
+   "to": "registry.modelcontextprotocol.io",
+   "title": "Official MCP Registry",
+   "about": ""
+  },
+  "https://replit.com": {
+   "to": "replit.com",
+   "title": "Transform your business and become a Self-Driving Company | Replit",
+   "about": "Replit is the AI platform for transforming how businesses work, with people setting direction and agents executing the work. Works in ChatGPT and Claude via MCP."
+  },
+  "https://runway.com": {
+   "to": "runway.com",
+   "title": "Runway | Intelligent tools for scaling content and teams.",
+   "about": "Runway is building foundational Real-World Intelligence that is changing how the world’s top brands, companies, agencies and studios are able to tell their stories."
+  },
+  "https://suno.com": {
+   "to": "suno.com",
+   "title": "Suno | AI Music Generator",
+   "about": "Create stunning original music for free in seconds using our AI generator. Make your own masterpieces, share with friends, and discover music from artists worldwide."
+  },
+  "https://synthid.com": {
+   "to": "synthid.com",
+   "title": "SynthID Detector",
+   "about": "Identify SynthID watermarks in AI-generated media"
+  },
+  "https://tldv.io": {
+   "to": "tldv.io",
+   "title": "AI Note Taker & AI Meeting Assistant | tl;dv",
+   "about": "tl;dv is the AI notetaker and AI meeting assistant for Zoom, Google Meet and Teams. Transcripts, summaries and CRM updates from every call. Free forever."
+  },
+  "https://unsloth.ai": {
+   "to": "unsloth.ai",
+   "title": "Unsloth - Run and Train Models Locally",
+   "about": "Unsloth is an open-source, no-code deskop UI for training and running open models on your local hardware."
+  },
+  "https://vercel.com/ai-gateway": {
+   "to": "vercel.com/ai-gateway",
+   "title": "AI Gateway - Vercel",
+   "about": "Access 400+ AI models across providers through one endpoint with Vercel AI Gateway. Zero token markup, automatic fallbacks, BYOK, budgets, and observability."
+  },
+  "https://verify.contentauthenticity.org": {
+   "to": "verify.contentauthenticity.org",
+   "title": "Content Credentials",
+   "about": "Introducing the new standard for content authentication. Content Credentials provide deeper transparency into how content was created or edited."
+  },
+  "https://workspace.google.com/solutions/ai/": {
+   "to": "workspace.google.com/solutions/ai",
+   "title": "ИИ-инструменты для бизнеса | Google Workspace",
+   "about": "Узнайте, как Google Workspace привносит мощные функции на основе генеративного ИИ в Gmail, Документы, Таблицы и другие сервисы."
+  },
+  "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html": {
+   "to": "amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+   "title": "AMD Ryzen™ AI Max+ 395",
+   "about": "The ultimate next gen AI PCs"
+  },
+  "https://www.apple.com/mac-studio/": {
+   "to": "apple.com/mac-studio",
+   "title": "Mac Studio - Apple",
+   "about": "Mac Studio with M5 Max and M5 Ultra. The ultimate pro desktop. Exceptional performance. Extensive connectivity. Runs powerful AI on device."
+  },
+  "https://www.capcut.com": {
+   "to": "capcut.com",
+   "title": "CapCut AI Video Editor: Smart Online Video Editing with Advanced AI Tools",
+   "about": "Edit YouTube and Instagram videos with CapCut's AI-powered video editor, smart templates, and creative effects. Download CapCut on desktop, mobile, or edit online."
+  },
+  "https://www.cerebras.ai": {
+   "to": "cerebras.ai",
+   "title": "Cerebras",
+   "about": "Cerebras powers the world's fastest AI inference on the biggest wafer chip. Cerebras CS-4 delivers up to 30x faster inference than GPUs."
+  },
+  "https://www.figma.com/make/": {
+   "to": "figma.com/make",
+   "title": "Figma Make: Create with AI-Powered Design Tools",
+   "about": "Figma Make empowers you to turn ideas into reality with AI-powered design tools—generate, iterate, and build faster, all in one creative space."
+  },
+  "https://www.genspark.ai": {
+   "to": "genspark.ai",
+   "title": "Genspark - Your All-in-One AI Workspace",
+   "about": "Genspark is your all-in-one AI workspace. Slides, docs, images, video, code, and design — all in one place. Try free today."
+  },
+  "https://www.grammarly.com/plagiarism-checker": {
+   "to": "grammarly.com/plagiarism-checker",
+   "title": "Plagiarism Checker | Grammarly",
+   "about": "Instant plagiarism check for essays and documents. Detect plagiarism, fix grammar errors, and improve your vocabulary in seconds."
+  },
+  "https://www.granola.ai": {
+   "to": "granola.ai",
+   "title": "Granola: The AI notepad for back-to-back meetings",
+   "about": "Granola is the AI notepad for work meetings, built for AI note taking that starts with you. Jot rough notes and Granola enhances them. Try Granola for free."
+  },
+  "https://www.happywan.com": {
+   "to": "happywan.com",
+   "title": "HappyWan AI Video Generator - Play Your Way",
+   "about": "Create videos from text and images with HappyWan, from short films to product demos and social clips."
+  },
+  "https://www.heygen.com": {
+   "to": "heygen.com",
+   "title": "HeyGen: Create AI Videos with Your Personal Avatar",
+   "about": "Be your best self, every time. Create clear, confident AI videos with your Personal Avatar—your face and voice, without filming every video. Try it free."
+  },
+  "https://www.jan.ai": {
+   "to": "jan.ai",
+   "title": "Jan - Open-Source ChatGPT Replacement",
+   "about": "Jan is an open-source alternative to ChatGPT. Run open-source AI models locally or connect to cloud models like GPT, Claude and others."
+  },
+  "https://www.kimi.com": {
+   "to": "kimi.com",
+   "title": "Kimi AI Official Site | K3.1 Pro Launches with Upgraded Coding & Agentic Capabilities",
+   "about": "Kimi K3.1 Pro is now live. Easily tackle complex coding projects, build 3D models, and conduct in-depth financial research. More powerful agentic capabilities help you complete more complex tasks efficiently."
+  },
+  "https://www.langchain.com": {
+   "to": "langchain.com",
+   "title": "LangChain: The open agent platform to own your intelligence",
+   "about": "LangChain enables every company to own their intelligence. Control, govern, and compound intelligence with an open agent engineering platform."
+  },
+  "https://www.litellm.ai": {
+   "to": "litellm.ai",
+   "title": "LiteLLM — Open-Source AI Gateway & LLM Proxy",
+   "about": "LiteLLM is the open-source AI gateway that puts your full AI stack behind one OpenAI-compatible key. Track and cap LLM spend, route to the right model, and self-host anywhere — even air-gapped. 140+ providers, 1,892 models."
+  },
+  "https://www.llamaindex.ai": {
+   "to": "llamaindex.ai",
+   "title": "LlamaIndex – Turn documents into AI-ready context",
+   "about": "Turn PDFs, spreadsheets, and complex documents into AI-ready context with LlamaParse. Explore document parsing, structured extraction, and open research."
+  },
+  "https://www.microsoft.com/en-us/copilot": {
+   "to": "microsoft.com/en-us/copilot",
+   "title": "Microsoft Copilot: AI built for work",
+   "about": "Microsoft Copilot knows your work, lives in the apps you already use, and brings you the leading AI models. Explore Copilot for individuals, business, and enterprise."
+  },
+  "https://www.microsoft.com/en-us/copilot/features/chat": {
+   "to": "microsoft.com/en-us/copilot/features/chat",
+   "title": "AI Chat for Getting Work Done | Microsoft Copilot",
+   "about": "Chat with AI to get more done effortlessly. Microsoft Copilot Chat helps you work with AI, making tasks easier and boosting productivity."
+  },
+  "https://www.mureka.ai": {
+   "to": "mureka.ai",
+   "title": "AI Music Generator | Mureka",
+   "about": "Create full songs, vocals, lyrics, and instrumentals from text prompts with Mureka, an AI music generator for creators."
+  },
+  "https://www.napkin.ai": {
+   "to": "napkin.ai",
+   "title": "Napkin AI - Turn Text into AI Diagrams and Visuals",
+   "about": ""
+  },
+  "https://www.nvidia.com/en-us/ai/nemoclaw/": {
+   "to": "nvidia.com/en-us/ai/nemoclaw",
+   "title": "Safer AI Agents & Assistants with OpenClaw | NVIDIA NemoClaw",
+   "about": "Deploy safer long-running AI agents with NVIDIA NemoClaw using a single command. Add policy-based privacy and security guardrails and run open models locally."
+  },
+  "https://www.nvidia.com/en-us/products/workstations/dgx-spark/": {
+   "to": "nvidia.com/en-us/products/workstations/dgx-spark",
+   "title": "Personal AI Supercomputer Powered by Blackwell | NVIDIA DGX Spark",
+   "about": "Build and run autonomous AI agents securely and locally with up to 200 billion parameters. 128GB of unified system memory. Preloaded with the NVIDIA AI software stack. On your desktop."
+  },
+  "https://www.pangram.com": {
+   "to": "pangram.com",
+   "title": "AI detector: Free AI checker for ChatGPT, Claude & Gemini | Pangram",
+   "about": "AI detector for ChatGPT, Gemini & Claude — Remarkably accurate. Detect AI-generated text in essays, articles & documents. Third-party verified results."
+  },
+  "https://www.plaud.ai": {
+   "to": "plaud.ai",
+   "title": "Plaud.ai - The World's No.1 AI Note-taking Brand",
+   "about": "The only AI note-taking platform that bridges in-person, phone calls, and online meetings into one workflow, trusted by 3 million+ users globally. Discover P..."
+  },
+  "https://www.scribbr.com": {
+   "to": "scribbr.com",
+   "title": "Scribbr - Your path to academic success",
+   "about": "Improve your paper with our Proofreading & Editing Service, Plagiarism Checker, Citation Generator, and extensive Knowledge Base."
+  },
+  "https://www.synthesia.io": {
+   "to": "synthesia.io",
+   "title": "Synthesia: #1 AI Video Platform for Business",
+   "about": "Official Synthesia site. The AI video platform trusted by 90%+ of the Fortune 100 to communicate, train, and upskill teams in 140+ languages."
+  },
+  "https://www.trychroma.com": {
+   "to": "trychroma.com",
+   "title": "Chroma - open-source search infrastructure for AI",
+   "about": "Open-source search infrastructure for AI"
+  },
+  "https://www.turnitin.com/solutions/topics/ai-writing/": {
+   "to": "turnitin.com/solutions/topics/ai-writing",
+   "title": "AI Checker Solutions: Ensure Academic Integrity | Turnitin",
+   "about": "Ensure academic integrity with Turnitin's AI checker. Detect AI-generated content and uphold the highest standards in education. Click here for more."
+  },
+  "https://www.veed.io": {
+   "to": "veed.io",
+   "title": "VEED – AI Video Creation Platform | Idea to Video Workflow",
+   "about": "Generate and edit in one workflow. Create talking heads, edit with AI, dub videos, and add subtitles — all in VEED. Built for marketers and solopreneurs"
+  },
+  "https://zapier.com": {
+   "to": "zapier.com",
+   "title": "Zapier: Automate AI Workflows, Agents, and Apps",
+   "about": "Build and scale AI workflows and agents across 10,000+ apps with Zapier—the most connected AI orchestration platform. Trusted by 3 million+ businesses."
+  }
+ }
+}
