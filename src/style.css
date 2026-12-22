@@ -195,8 +195,12 @@ font-family:'EYInterstate',Arial,sans-serif;color:var(--ink);background:var(--bg
 #eyai .cmp-list label.na{color:var(--ink2)}
 #eyai .cmp-list label.na i{opacity:.35}
 #eyai .cmp-list label.na small{font-size:11px}
-#eyai .cmp-par{display:flex;gap:6px;align-items:center;cursor:pointer}
-#eyai .cmp-par input{accent-color:#2e2e38;margin:0}
+/* one row: tabs, price tiers, and the two ticks one under the other */
+#eyai .cmp-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+#eyai .cmp-head .cmp-bar{margin:0 0 0 auto}
+#eyai .cmp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.3}
+#eyai .cmp-par,#eyai .cmp-lin{display:flex;gap:6px;align-items:center;cursor:pointer}
+#eyai .cmp-par input,#eyai .cmp-lin input{accent-color:#2e2e38;margin:0}
 #eyai .cmp-plot .ef{fill:var(--ink2);font-size:10px}
 #eyai .cmp-plot .gn{font-size:12px;font-weight:700}
 #eyai .cmp-plot .lgt{fill:#fff;font-size:10px;font-weight:700}
@@ -380,3 +384,71 @@ font-family:'EYInterstate',Arial,sans-serif;color:var(--ink);background:var(--bg
 /* label above a row of cards inside a tab */
 #eyai .pl-box .gsub{font-size:14px;font-weight:700;margin:22px 0 12px}
 #eyai .pl-box .pcap + .gsub{margin-top:4px}
+
+/* the comparison on phones: numbered points with the names below, flat bars, the model picker behind a button */
+#eyai .cmp-set{display:none}
+#eyai .cmp-plot .nm{font-size:10.5px;font-weight:700}
+#eyai .cmp-plot .fn{fill:var(--ink);font-size:13.5px;font-weight:700}
+#eyai .cmp-plot .fv{fill:var(--ink2);font-size:13px}
+#eyai .cmp-plot [data-f]{transition:opacity .15s}
+#eyai .cmp-lv{font-size:13px;color:var(--ink2);margin-top:8px}
+#eyai .cmp-key{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:10px}
+#eyai .cmp .cmp-key button{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:13px;line-height:1.3}
+#eyai .cmp .cmp-key button[aria-pressed=true]{background:#fff8b3;box-shadow:-4px 0 0 #fff8b3,4px 0 0 #fff8b3}
+#eyai .cmp-key i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;border:1.5px solid var(--c);font-style:normal;font-size:10.5px;font-weight:700;line-height:15px;text-align:center}
+#eyai .cmp-key i.o{background:#fff;color:var(--c)}
+#eyai .cmp-key span{min-width:0}
+#eyai .cmp-key em{display:block;font-style:normal}
+#eyai .cmp-key em.on{font-weight:700}
+#eyai .cmp-key small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+
+@media (max-width:600px){
+/* framed blocks run to the edges of the screen: the frame no longer eats the width */
+#eyai .sec-h{margin-bottom:14px}
+#eyai .chart,#eyai .pl-box{margin-left:-16px;margin-right:-16px;border-left:0;border-right:0;padding:18px 16px 20px}
+#eyai .rt-value .cmp-box{padding:0}
+#eyai .pl-tabs,#eyai .rt-tabs,#eyai .rt-subs,#eyai .cmp-tabs,#eyai .cmp-subs{margin-left:-16px;margin-right:-16px;padding:0 16px}
+#eyai .rt button,#eyai .pl-tabs button{font-size:14px;padding:8px 12px}
+#eyai .rt-value .cmp-tabs button{font-size:13.5px;padding:7px 12px}
+/* rating: more room for the names; the logos already say whose model it is */
+#eyai .bar{grid-template-columns:18px 18px minmax(0,1fr) 34%}
+#eyai .chart .legend{display:none}
+/* comparison */
+#eyai .cmp-head{display:block}
+#eyai .cmp-head .cmp-bar{display:block;margin:12px 0 0}
+#eyai .cmp-ctl{display:block;margin:0}
+#eyai .cmp-ctl[hidden]{display:none}
+#eyai .cmp-seg{display:flex}
+#eyai .cmp .cmp-seg button{flex:1 1 0;font-size:13.5px;padding:8px 4px;text-align:center}
+#eyai .cmp-opt{flex-direction:row;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;padding-top:12px}
+#eyai .cmp-opt input{width:16px;height:16px}
+#eyai .cmp-best{margin-top:14px}
+#eyai .cmp-wrap{gap:16px}
+#eyai .cmp.mob .cmp-set{display:flex;justify-content:space-between;width:100%;font-size:14px;padding:11px 14px}
+#eyai .cmp-set .cmp-n{color:var(--ink2)}
+#eyai .cmp-set .cmp-n::after{content:"";display:inline-block;width:7px;height:7px;margin:0 2px 3px 10px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#eyai .cmp.open .cmp-set .cmp-n::after{transform:rotate(225deg);margin-bottom:0}
+#eyai .cmp.mob .cmp-side{display:none}
+#eyai .cmp.mob.open .cmp-side{display:flex;border-top:0;padding-top:0}
+#eyai .cmp.mob .cmp-side-h{display:none}
+#eyai .cmp-q{font-size:16px}
+#eyai .cmp-list{max-height:340px;padding-right:10px}
+#eyai .cmp-grp label{font-size:14px;padding:6px 0}
+/* tables: wide ones keep the first column in place, the plans table turns into cards */
+#eyai .pl-wrap{margin-left:-16px;margin-right:-16px}
+#eyai .pl-wrap .pl{border-left:0;border-right:0}
+#eyai .pl-wrap .pl th:first-child,#eyai .pl-wrap .pl td:first-child{padding-left:16px}
+#eyai .pl-wrap .pl-m{min-width:calc(134px + var(--n,3)*84px);font-size:14px}
+#eyai .pl-wrap .pl-m th,#eyai .pl-wrap .pl-m td{padding-left:6px;padding-right:6px}
+#eyai .pl-wrap .pl-m th:first-child,#eyai .pl-wrap .pl-m td:first-child{width:134px;position:sticky;left:0;z-index:1;background:var(--card);padding-left:16px;box-shadow:1px 0 0 var(--line)}
+#eyai .pl-wrap .pl-m thead th:first-child,#eyai .pl-wrap .pl-m .pl-lim td:first-child{background:var(--bg)}
+#eyai .pl-wrap .pl-m td small,#eyai .pl-wrap .pl-m .pl-lim td{font-size:12.5px;line-height:1.35}
+#eyai .pl-wrap .pl-m td b{font-size:14px}
+#eyai .pl-wrap .pl-k{min-width:0;border:0;background:none;padding:0 16px}
+#eyai .pl-wrap .pl-k,#eyai .pl-wrap .pl-k tbody,#eyai .pl-wrap .pl-k tr,#eyai .pl-wrap .pl-k td{display:block}
+#eyai .pl-wrap .pl-k .pl-h,#eyai .pl-wrap .pl-k .pl-nil{display:none}
+#eyai .pl-wrap .pl-k tr{border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+#eyai .pl-wrap .pl-k td{border:0;padding:8px 0 0;font-size:14.5px}
+#eyai .pl-wrap .pl-k td:first-child{padding:0}
+#eyai .pl-wrap .pl-k td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--ink2)}
+}

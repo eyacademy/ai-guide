@@ -117,6 +117,19 @@ BARS = {"tokens": "tokens"}   # tabs drawn as columns of one metric, no sub-tabs
 SUB_NOTE = "Стоимость задачи по тарифу при полном использовании лимита. Полые точки — по ценам API."
 
 
+PRICE_TIERS = list(json.load(open(os.path.join(SRC, "plans.json"), encoding="utf-8"))["per_task"]["tiers"].items())
+
+
+def volume_note(data):
+    """Said only while it is true: above $100 Claude and ChatGPT sell more volume, not a cheaper task."""
+    for f in data.get("default") or []:
+        if f.startswith(("Claude", "GPT")):
+            r = [x[0] for t, x in ((data.get("subs") or {}).get(f) or {}).items() if t != "basic" and x[0]]
+            if r and max(r) > min(r) * 1.1:
+                return ""
+    return T("У Claude и ChatGPT цена задачи на тарифах от $100 почти одинаковая: более дорогой тариф даёт больший объём.")
+
+
 def compare(data):
     rows = data.get("variants") or []
     has = lambda k: sum(1 for m in rows if m.get(k)) >= 5
@@ -136,19 +149,19 @@ def compare(data):
         sub_html += "".join(f'<button type="button" data-sub="{k}" data-for="{tab}"{" class=on" if n == 0 else ""}>{T(t)}</button>'
                             for n, (k, t) in enumerate(items))
     price = "" if not data.get("subs") else (
-        f'<span class="cmp-seg cmp-price"><button type="button" data-price="sub" class=on>{T("Подписка")}</button>'
-        f'<button type="button" data-price="api">{T("API")}</button></span>'
-        f'<span class="cmp-seg cmp-tier"><button type="button" data-tier="basic" class=on>{T("Базовый · $20")}</button>'
-        f'<button type="button" data-tier="top">{T("Расширенный · $100+")}</button></span>')
+        f'<span class="cmp-seg cmp-price" role="group" aria-label="{T("Тариф")}">'
+        + "".join(f'<button type="button" data-price="sub" data-tier="{t}"{" class=on" if n == 0 else ""} title="{T("Подписка до ${n} в месяц").replace("{n}", str(usd))}">${usd}</button>'
+                  for n, (t, usd) in enumerate(PRICE_TIERS))
+        + f'<button type="button" data-price="api" title="{T("Оплата по объёму запросов")}">{T("API")}</button></span>')
     colors = html.escape(json.dumps(COLORS, separators=(",", ":")), quote=True)
     return (f'<div class="cmp" data-colors="{colors}">'
-            f'<div class="cmp-box"><div class="cmp-tabs">{tab_html}</div>'
+            f'<div class="cmp-box"><div class="cmp-head"><div class="cmp-tabs">{tab_html}</div>'
             f'<div class="cmp-bar"><div class="cmp-subs" hidden>{sub_html}</div>'
-            f'<div class="cmp-ctl">{price}<span class="cmp-seg"><button type="button" data-scale="log" class=on>{T("Лог. шкала")}</button>'
-            f'<button type="button" data-scale="lin">{T("Линейная шкала")}</button></span>'
-            f'<label class="cmp-par"><input type="checkbox" checked> {T("Граница эффективности")}</label></div></div>'
-            f'<p class="cmp-note" data-sub-note="{html.escape(T(SUB_NOTE))}">{html.escape(T(tabs[0][3]))}</p>'
+            f'<div class="cmp-ctl">{price}<span class="cmp-opt"><label class="cmp-par"><input type="checkbox" checked> {T("Граница эффективности")}</label>'
+            f'<label class="cmp-lin"><input type="checkbox"> {T("Линейная шкала")}</label></span></div></div></div>'
+            f'<p class="cmp-note" data-sub-note="{html.escape(T(SUB_NOTE))}" data-vol-note="{html.escape(volume_note(data))}">{html.escape(T(tabs[0][3]))}</p>'
             f'<div class="cmp-wrap"><div class="cmp-main"><div class="cmp-plot"><p class="cmp-load">{T("Загрузка данных…")}</p></div><div class="cmp-best"></div></div>'
+            f'<button type="button" class="cmp-set" aria-expanded="false"><span>{T("Выбрать модели")}</span><span class="cmp-n"></span></button>'
             f'<aside class="cmp-side"><div class="cmp-side-h"><b>{T("Модели")}</b><span class="cmp-count"></span></div>'
             f'<input class="cmp-q" type="search" placeholder="{T("Найти модель")}" aria-label="{T("Найти модель")}">'
             f'<div class="cmp-quick"><button type="button" data-q="top">{T("Топ-12")}</button><button type="button" data-q="none">{T("Сбросить выбор")}</button></div>'
@@ -190,10 +203,15 @@ def resolve(prices, pattern, fallback, data=None, creator=None, rank=None, used=
     return None
 
 
+def plan_name(pv, pl):
+    """The plan as its maker sells it: "Claude Max", but "Google AI Pro" for Gemini."""
+    return f'{pv.get("sold_as", pv["name"])} {pl["name"]}'
+
+
 def sub_ratios(data):
     """Share of the API price a task costs inside a subscription, per model line and plan tier.
 
-    {family: {"basic": [ratio, plan], "top": [ratio, plan]}}; ratio 0 means the plan barely spends
+    {family: {"basic"|"top"|"t200"|"t500": [ratio, plan, monthly fee]}}; ratio 0 means the plan barely spends
     its limit on that model, None that the plan does not include it. Lines with no plan data are left out.
     """
     cfg = json.load(open(os.path.join(SRC, "plans.json"), encoding="utf-8"))
@@ -202,7 +220,8 @@ def sub_ratios(data):
     out = {}
     for pv in cfg["providers"]:
         for tier, floor in (pt.get("tiers") or {}).items():
-            i, pl = next(((i, pl) for i, pl in enumerate(pv["plans"]) if pl["price"] >= floor), (None, None))
+            # the dearest plan within the budget: at $500 Claude is still Ultra at $200
+            i, pl = max(((i, pl) for i, pl in enumerate(pv["plans"]) if pl["price"] <= floor), key=lambda x: x[1]["price"], default=(None, None))
             if pl is None:
                 continue
             for m in pv["models"]:
@@ -216,16 +235,20 @@ def sub_ratios(data):
                     r = round(pl["price"] / (pv["budget"] * pl["x"] * m.get("share", 1)), 4)
                 for f in fams:
                     if re.search(m["model"], f):
-                        out.setdefault(f, {})[tier] = [r, f'{pv["name"]} {pl["name"]}']
+                        out.setdefault(f, {})[tier] = [r, plan_name(pv, pl), pl["price"]]
     for o in pt.get("others") or []:
         for f in fams:
             if re.search(o["model"], f) and f not in out:
-                out[f] = {t: [o["ratio"], o["plan"]] for t in pt.get("tiers") or {}}
+                out[f] = {t: [o["ratio"], o["plan"], o.get("price")] for t in pt.get("tiers") or {}}
     for o in pt.get("measured") or []:   # a measured share for one model line wins over the provider-wide estimate
         for f in fams:
             if re.search(o["model"], f):
                 was = out.get(f, {})
-                out[f] = {t: (list(o[t]) if o.get(t) else [None, (was.get(t) or [None, ""])[1]]) for t in pt.get("tiers") or {}}
+                for t in pt.get("tiers") or {}:
+                    est = was.get(t) or [None, "", None]
+                    # plans.json holds measured shares for $20 and $100 only; dearer tiers start from the $100 share
+                    m = o.get(t) if t in o or t in ("basic", "top") else [(o.get("top") or [None])[0], est[1] or (o.get("top") or [None, ""])[1]]
+                    out.setdefault(f, {})[t] = [m[0], m[1], est[2]] if m else [None, est[1], est[2]]
     # Shares Priors measured today (scripts/fetch_priors.py) win over everything written by hand,
     # except where plans.json says the plan barely spends its limit on the model (ratio 0).
     path = os.path.join(OUT, "data", "priors.json")
@@ -253,7 +276,7 @@ def subscriptions(data):
 
     def worth(pv, pl, name, share, cap=1):
         """Dollars of API work a plan gives on a model: measured by Priors, else the estimate in plans.json."""
-        r = ((auto.get(priors_key(name)) or {}).get("plans") or {}).get(f'{pv["name"]} {pl["name"]}')
+        r = ((auto.get(priors_key(name)) or {}).get("plans") or {}).get(plan_name(pv, pl))
         return pl["price"] / r * cap if r else pv["budget"] * pl["x"] * share
     rows, marks, limits, best = [], set(), {}, []
     for pv in cfg["providers"]:
@@ -316,21 +339,21 @@ def subscriptions(data):
             star = "**" if pl.get("rough") else "*" if pl.get("unofficial") else ""
             marks.add(star)
             note = f' <small>({T(pl["note"])})</small>' if pl.get("note") else ""
-            plan_rows.append(f'<tr><td><b>{pv["name"]} {pl["name"]}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
+            plan_rows.append(f'<tr><td><b>{plan_name(pv, pl)}</b>{note}</td><td class="pl-n">${pl["price"]}</td>'
                              f'<td>≈ ${sp(rnd(usd))}{star}</td><td><span class="pl-x" style="--c:{pv["color"]}">{round(usd / pl["price"])}×</span></td></tr>')
         rows[head_at:head_at] = plan_rows
-        limits[pv["name"]] = (f'<div class="pl-wrap"><table class="pl pl-m" data-title="{T("Лимиты")} {pv["name"]}"><thead><tr><th class="pl-p">{dot}{pv["name"]}</th>{head}</tr></thead>'
+        limits[pv["name"]] = (f'<div class="pl-wrap"><table class="pl pl-m" style="--n:{len(pv["plans"])}" data-title="{T("Лимиты")} {pv["name"]}"><thead><tr><th class="pl-p">{dot}{pv["name"]}</th>{head}</tr></thead>'
                       f'<tbody>{"".join(body)}</tbody></table></div>')
     summary = f'<div class="pl-wrap"><table class="pl pl-sum"><tbody>{"".join(rows)}</tbody></table></div>'
     foot = []
     if "*" in marks:
-        foot.append(T("* Множители Pro — неофициальные оценки."))
+        foot.append(T("* Множители ChatGPT Pro — неофициальные оценки."))
     if "**" in marks:
-        foot.append(T("** По тарифу Go данных недостаточно; оценка приблизительная."))
+        foot.append(T("** Замеров по тарифу мало или нет; оценка приблизительная."))
     cap = (T(Tpl("API-эквивалент — сколько стоила бы та же работа по ценам API на модели, которой тариф даёт больше всего ({m}).", m=", ".join(best)))
            + " " + " ".join(foot) + " "
            + T("Оценки по замерам пользователей на {when}: компании не публикуют лимиты в долларах.").replace("{when}", T(cfg["as_of"])))
-    per_model = T("Ответов агента в месяц: один ответ — один ход агента в Claude Code или Codex, в обычном чате сообщений получится больше. "
+    per_model = T("Ответов агента в месяц: один ответ — один ход агента в Claude Code, Codex или Antigravity, в обычном чате сообщений получится больше. "
                   "Числа пересчитываются каждый день по текущим ценам моделей.")
     # A dated offer: the page is rebuilt every night, so the line disappears by itself.
     if datetime.now(timezone.utc).date().isoformat() < "2027-01-04":
@@ -406,7 +429,8 @@ UI = {"locale": "ru-RU", "sec": " с", "min": " мин", "hour": " ч", "k": " �
       "time": "Время на задачу", "tokens": "Токены на задачу", "axisY": "↑ Индекс интеллекта",
       "speed": "Скорость вывода", "ttft": "Задержка", "tps": " ток/с", "subCost": "Стоимость задачи по тарифу", "bestCost": "Граница эффективности: ",
       "plan": "Тариф", "apiPrice": "нет данных по тарифу; расчёт по ценам API", "notInPlan": "не входит в тариф; расчёт по ценам API", "nearFree": "≈ 0",
-      "pick": "Выберите модели в списке справа.", "noData": "Не удалось загрузить данные. Обновите страницу.",
+      "pick": "Выберите модели в списке справа.", "pickM": "Выберите модели в списке ниже.", "used": "Тарифы: ", "levels": "Отрезки полосы — уровни размышлений, от низкого к высокому.",
+      "noData": "Не удалось загрузить данные. Обновите страницу.",
       "capScore": "Топ-{n} моделей, баллы из 100", "capOmni": "Итоговый балл от −100 до 100",
       "capAcc": "Доля верных ответов", "capHall": "Доля галлюцинаций, меньше — лучше", "capField": "Баллы из 100",
       "noteOmni": "За верный ответ балл начисляется, за выдуманный — вычитается, за ответ «не знаю» — ноль. Значение ниже нуля означает, что модель чаще выдумывает ответ, чем отвечает верно.",

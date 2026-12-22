@@ -1,7 +1,7 @@
 """Share of the API price a task costs inside a subscription, as measured by Priors (mypriors.com).
 
 Writes _site/data/priors.json: {"updated", "source", "shares": {key: {"name", "date", "preliminary",
-"basic": [share, plan], "top": [share, plan], "plans": {plan: share}}}, "tasks": {"family|effort": {"time", "tokens"}},
+"basic"/"top"/"t200"/"t500": [share, plan, monthly fee], "plans": {plan: share}}}, "tasks": {"family|effort": {"time", "tokens"}},
 "knowledge": {"family|effort": {"omni", "acc", "hall"}}}.
 build.py puts the shares over the hand-written figures in src/plans.json, which stay as the fallback,
 and uses the tasks (Artificial Analysis' seconds and output tokens per Intelligence Index task, as
@@ -17,14 +17,22 @@ PUBLISHED = "https://eyacademy.github.io/ai-guide/data/priors.json"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "_site", "data", "priors.json")
 BENCH = "subscription-token-price"
-# Our two price tiers: the plan Priors measures -> the name the site shows.
+# Our price tiers ($20, $100, $200, $500 a month): the plan Priors measures -> the name the site shows.
+# A maker with no plan at that price is shown at its dearest plan below it.
 PLANS = {
-    "basic": {"Claude Pro": "Claude Pro", "ChatGPT Plus": "ChatGPT Plus", "Google AI Pro": "Google AI Pro", "X Premium": "X Premium"},
-    "top": {"Claude Max 5x": "Claude Max", "ChatGPT Pro 10x": "ChatGPT Pro 100", "Google AI Ultra 5x": "Google AI Ultra", "X Super": "X Super"},
+    "basic": {"Claude Pro": "Claude Pro", "ChatGPT Plus": "ChatGPT Plus", "Google AI Pro": "Google AI Pro", "X Premium": "X Premium",
+              "Kimi Plus": "Kimi Plus"},
+    "top": {"Claude Max 5x": "Claude Max", "ChatGPT Pro 10x": "ChatGPT Pro 100", "Google AI Ultra 5x": "Google AI Ultra 100", "X Super": "X Super",
+            "Kimi Max": "Kimi Max"},
+    "t200": {"Claude Ultra": "Claude Ultra", "ChatGPT Pro 20x": "ChatGPT Pro 200", "Google AI Ultra 20x": "Google AI Ultra 200", "X Ultra": "X Ultra",
+             "Kimi Ultra": "Kimi Ultra"},
+    "t500": {"Claude Ultra": "Claude Ultra", "ChatGPT Pro 500": "ChatGPT Pro 500", "Google AI Ultra 20x": "Google AI Ultra 200", "X Ultra": "X Ultra",
+             "Kimi Ultra": "Kimi Ultra"},
 }
 # Every plan of the "usage" and "limits" tables: the plan Priors measures -> its name in src/plans.json.
 TABLE = {"Claude Pro": "Claude Pro", "Claude Max 5x": "Claude Max", "Claude Ultra": "Claude Ultra", "ChatGPT Plus": "ChatGPT Plus",
-         "ChatGPT Pro 10x": "ChatGPT Pro 100", "ChatGPT Pro 20x": "ChatGPT Pro 200", "ChatGPT Pro 500": "ChatGPT Pro 500"}
+         "ChatGPT Pro 10x": "ChatGPT Pro 100", "ChatGPT Pro 20x": "ChatGPT Pro 200", "ChatGPT Pro 500": "ChatGPT Pro 500",
+         "Google AI Pro": "Google AI Pro", "Google AI Ultra 5x": "Google AI Ultra 100", "Google AI Ultra 20x": "Google AI Ultra 200"}
 MIN_MODELS = 10   # fewer than this means the format changed, not that the plans vanished
 
 
@@ -86,7 +94,7 @@ def shares(snap):
                 continue
             for tier, names in PLANS.items():
                 if p.get("plan") in names and 0 < r <= 1.2:
-                    row[tier] = [round(r, 4), names[p["plan"]]]
+                    row[tier] = [round(r, 4), names[p["plan"]], round(p.get("feeUsd") or 0) or None]
             if p.get("plan") in TABLE and 0 < r <= 1.2:
                 row.setdefault("plans", {})[TABLE[p["plan"]]] = round(r, 5)
         if row:

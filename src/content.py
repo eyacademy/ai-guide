@@ -236,13 +236,14 @@ v += vendor("Microsoft", "Copilot",
 llm = v
 # Subscriptions: kinds, value, per-model limits and privacy in one tabbed block.
 # One table: the two kinds of plans side by side, no repeated cards.
+kcell = lambda label, v: f'<td data-l="{T(label)}">{T(v)}</td>'   # the label shows on phones, where a row becomes a card
 kinds = ('<p class="pcap">' + T("Личная подписка может обучать модели на вашей переписке, пока эта настройка не отключена, и не даёт компании контроля над данными. "
          "Бизнес-подписка не обучает модели на ваших данных, предусматривает администратора, вход через корпоративный аккаунт и единый счёт; подключается от 2 пользователей.") + '</p>'
          f'<div class="pl-wrap"><table class="pl pl-k"><tbody><tr class="pl-h"><th>{T("Сервис")}</th><th>{T("Личные тарифы")}</th>'
          f'<th>{T("Обучение на данных пользователей")}</th><th>{T("Бизнес-тарифы")}</th></tr>'
-         + "".join(f'<tr><td><b>{logo(n, "pl-lg", 16)}{n}</b></td><td>{T(a)}</td><td>{T(t)}</td><td>{T(b)}</td></tr>' for n, a, t, b in PLAN_ROWS)
-         + f'<tr><td><b>API</b></td><td>{T("Оплата по объёму запросов")}</td>'
-         f'<td>{T("Нет по умолчанию (кроме бесплатного уровня Gemini API)")}</td><td>—</td></tr>'
+         + "".join(f'<tr><td><b>{logo(n, "pl-lg", 16)}{n}</b></td>{kcell("Личные тарифы", a)}{kcell("Обучение на данных пользователей", t)}{kcell("Бизнес-тарифы", b)}</tr>' for n, a, t, b in PLAN_ROWS)
+         + f'<tr><td><b>API</b></td>{kcell("Личные тарифы", "Оплата по объёму запросов")}'
+         f'{kcell("Обучение на данных пользователей", "Нет по умолчанию (кроме бесплатного уровня Gemini API)")}<td class="pl-nil">—</td></tr>'
          f'</tbody></table></div><p class="src">{T("Цены за пользователя в месяц в долларах США. У бизнес-тарифов меньшая цена при оплате за год.")}</p>')
 privacy = '<div class="grid">' + "".join(f'<div class="card"><b>{logo(a)}{a}</b><p>{T(t)}</p></div>' for a, t in PRIVACY.items()) + "</div>"
 llm += h3("Тарифы и лимиты", "Типы тарифов, их стоимость и объём использования. Для работы с документами компании рекомендуем бизнес-тариф: "

@@ -181,18 +181,84 @@
       ],
       "logo": "openai.svg",
       "creator": "OpenAI"
+    },
+    {
+      "name": "Gemini",
+      "sold_as": "Google",
+      "color": "#4285f4",
+      "budget": 522,
+      "limit_label": "Лимит использования",
+      "limit_note": "единый для всех моделей",
+      "plans": [
+        {
+          "name": "AI Plus",
+          "price": 5,
+          "x": 0.5,
+          "rough": true,
+          "limit": "в 2 раза больше бесплатного"
+        },
+        {
+          "name": "AI Pro",
+          "price": 20,
+          "x": 1,
+          "limit": "5-часовые окна и недельный лимит"
+        },
+        {
+          "name": "AI Ultra 100",
+          "short": "AI Ultra",
+          "price": 100,
+          "x": 5,
+          "note": "5× AI Pro",
+          "limit": "в 5 раз больше AI Pro"
+        },
+        {
+          "name": "AI Ultra 200",
+          "short": "AI Ultra",
+          "price": 200,
+          "x": 20,
+          "note": "20× AI Pro",
+          "limit": "в 20 раз больше AI Pro"
+        }
+      ],
+      "models": [
+        {
+          "model": "^Gemini [\\d.]+ Neon$",
+          "fallback": "Gemini 4 Neon",
+          "role": "основная рабочая",
+          "from": 1,
+          "rank": 1
+        },
+        {
+          "model": "^Gemini [\\d.]+ Carbon$",
+          "fallback": "Gemini 4 Carbon",
+          "role": "старшая, расходует лимит быстрее",
+          "share": 0.333,
+          "from": 1,
+          "rank": 2
+        },
+        {
+          "model": "^Gemini ([\\d.]+ )?Helium$",
+          "fallback": "Gemini Helium",
+          "role": "быстрая, для типовых задач",
+          "rank": 3
+        }
+      ],
+      "logo": "gemini-color.svg",
+      "creator": "Google"
     }
   ],
   "per_task": {
     "_help": [
       "Цена задачи по подписке на графике «Интеллект и цена» = цена задачи по API × доля, которую составляет тариф от API-эквивалента.",
-      "Для Claude и ChatGPT доля считается из providers выше: цена тарифа ÷ (budget × x × share). Тариф берётся первый, который стоит не меньше tiers.",
+      "Для Claude и ChatGPT доля считается из providers выше: цена тарифа ÷ (budget × x × share). Берётся самый дорогой тариф не дороже tiers ($20, $100, $200, $500).",
       "Для остальных разработчиков доля задана вручную в others (собственные тарифы разработчиков, оценка на as_of). Модели без данных остаются по цене API.",
       "measured — замеренная доля для конкретной линейки (источник: mypriors.com / Real API Pricing, дата в as_of). Перекрывает расчёт из providers и others. basic/top: [доля от цены API, тариф]; null — модель в тариф не входит."
     ],
     "tiers": {
       "basic": 20,
-      "top": 100
+      "top": 100,
+      "t200": 200,
+      "t500": 500
     },
     "others": [
       {

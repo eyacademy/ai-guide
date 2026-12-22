@@ -55,7 +55,8 @@ var S = {locale:"ru-RU", sec:" с", min:" мин", hour:" ч", k:" тыс.", M:"
   tokens:"Токены на задачу", axisY:"↑ Индекс интеллекта",
   speed:"Скорость вывода", ttft:"Задержка", tps:" ток/с", subCost:"Стоимость задачи по тарифу", bestCost:"Граница эффективности: ",
   plan:"Тариф", apiPrice:"нет данных по тарифу; расчёт по ценам API", notInPlan:"не входит в тариф; расчёт по ценам API", nearFree:"≈ 0",
-  pick:"Выберите модели в списке справа.", noData:"Не удалось загрузить данные. Обновите страницу.",
+  pick:"Выберите модели в списке справа.", pickM:"Выберите модели в списке ниже.", used:"Тарифы: ",
+  levels:"Отрезки полосы — уровни размышлений, от низкого к высокому.", noData:"Не удалось загрузить данные. Обновите страницу.",
   capScore:"Топ-{n} моделей, баллы из 100", capOmni:"Итоговый балл от −100 до 100", capAcc:"Доля верных ответов",
   capHall:"Доля галлюцинаций, меньше — лучше", capField:"Баллы из 100",
   noteOmni:"За верный ответ балл начисляется, за выдуманный — вычитается, за ответ «не знаю» — ноль. Значение ниже нуля означает, что модель чаще выдумывает ответ, чем отвечает верно.",
@@ -78,6 +79,18 @@ function readI18n(){
 readI18n();
 var LABEL = S;
 var EFF = ["non-reasoning","minimal","low","medium","default","high","xhigh","max"];
+
+// Phones get their own drawing of the comparison: names go under the chart, bars lie flat.
+function phone(){ return window.matchMedia ? window.matchMedia("(max-width:600px)").matches : window.innerWidth<=600; }
+// Tab rows scroll sideways on phones: bring the chosen tab into view.
+function reveal(b){
+  var w = b.parentNode;
+  if(w.scrollWidth <= w.clientWidth) return;
+  var a = b.getBoundingClientRect(), r = w.getBoundingClientRect();
+  w.scrollTo({left:w.scrollLeft + a.left - r.left - (r.width-a.width)/2, behavior:"smooth"});
+}
+// "ChatGPT Pro 200", 200 -> "ChatGPT Pro ($200)"
+function planName(p){ return p[2] ? p[1].replace(/ \d+$/, "")+" ($"+p[2]+")" : p[1]; }
 
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function num(v, d){ return v.toLocaleString(S.locale, {maximumFractionDigits: d}); }
@@ -160,7 +173,7 @@ function tipHtml(m, k){
     if(m[x]==null) return;
     var label = x==="cost" && m.sub && !m.api ? S.subCost : LABEL[x], v = x==="cost" && m.sub && !m[x] ? S.nearFree : fmt(x,m[x]);
     h += '<span'+(x===k?' class="on"':'')+'><i>'+label+'</i>'+v+'</span>';
-    if(x==="cost" && m.sub) h += '<span><i>'+S.plan+'</i>'+(m.plan ? esc(m.plan)+(m.api ? " · "+S.notInPlan : "") : S.apiPrice)+'</span>';
+    if(x==="cost" && m.sub) h += '<span><i>'+S.plan+'</i>'+(m.plan ? esc(m.planName || m.plan)+(m.api ? " · "+S.notInPlan : "") : S.apiPrice)+'</span>';
   });
   return h;
 }
@@ -179,13 +192,15 @@ function empty(plot, text){ plot.innerHTML = '<p class="cmp-load">'+text+'</p>';
 
 function scatter(plot, rows, k, opt){
   rows = rows.filter(function(m){ return m[k]!=null; });
-  if(!rows.length){ empty(plot, S.pick); return []; }
-  var W = plot.clientWidth, H = Math.round(Math.max(300, Math.min(480, W*0.62)));
+  var mob = opt.mob;
+  if(!rows.length){ empty(plot, mob ? S.pickM : S.pick); return []; }
+  var W = plot.clientWidth, H = mob ? Math.round(Math.max(330, Math.min(420, W*1.08))) : Math.round(Math.max(300, Math.min(480, W*0.62)));
   // Model names sit in a column right of the plot, each tied to the end of its line.
-  var fs = window.innerWidth<=600 ? 10.5 : 12, names = {};
+  // On phones there is no room for that column: the points carry numbers and the names are listed below.
+  var fs = 12, names = {};
   rows.forEach(function(m){ names[m.family] = 1; });
   var gut = Math.min(W*0.42, Math.max.apply(0, Object.keys(names).map(function(f){ return f.length; }))*fs*0.6 + 26);
-  var M = {l:34, r:Math.round(gut), t:12, b:34}, iw = W-M.l-M.r, ih = H-M.t-M.b;
+  var M = {l:mob?26:34, r:mob?6:Math.round(gut), t:12, b:34}, iw = W-M.l-M.r, ih = H-M.t-M.b;
   var pos = rows.map(function(m){ return m[k]; }).filter(function(v){ return v>0; });
   var zero = opt.log && pos.length<rows.length ? (pos.length ? Math.min.apply(0,pos) : 1)/4 : 0;
   var xv = function(m){ return m[k]>0 || !opt.log ? m[k] : zero; }, lab = opt.label || LABEL[k];
@@ -201,6 +216,13 @@ function scatter(plot, rows, k, opt){
     X = function(v){ return M.l + v/xtop*iw; };
     for(var t0=0; t0<=xtop+st/2; t0+=st) xt.push(t0);
   }
+  // Labels of the scale that would run into the previous one are left out.
+  var free = zero ? X(zero)+24 : -1e9;
+  xt = xt.filter(function(t){
+    var half = fmt(k,t,true).length*3.3+4, x = X(t);
+    if(x-half < free) return false;
+    free = x+half; return true;
+  });
   var svg = el("svg", {viewBox:"0 0 "+W+" "+H, height:H, role:"img", "aria-label":S.score+" / "+lab});
   for(var v=y0; v<=y1; v+=10){
     el("line", {x1:M.l, x2:W-M.r, y1:Y(v), y2:Y(v), "class":"gl", "stroke-dasharray":"2 4"}, svg);
@@ -222,22 +244,25 @@ function scatter(plot, rows, k, opt){
   rows.forEach(function(m){ (fams[m.family] = fams[m.family] || []).push(m); });
   for(var f in fams) if(fams[f].length>1){
     var line = fams[f].slice().sort(function(a,b){ return a.eo-b.eo || a[k]-b[k]; });
-    el("polyline", {points:line.map(function(m){ return X(xv(m))+","+Y(m.score); }).join(" "), fill:"none", stroke:line[0].c, "stroke-width":1.2, "stroke-opacity":.5}, svg);
+    el("polyline", {points:line.map(function(m){ return X(xv(m))+","+Y(m.score); }).join(" "), fill:"none", stroke:line[0].c, "stroke-width":1.2, "stroke-opacity":.5, "data-f":f}, svg);
   }
   var best = opt.pareto ? frontier(rows, k) : [];
   if(best.length>1) el("polyline", {points:best.map(function(m){ return X(xv(m))+","+Y(m.score); }).join(" "), fill:"none", stroke:"#2e2e38", "stroke-width":1.5, "stroke-linejoin":"round", "stroke-dasharray":"5 4"}, svg);
   var pts = [], labels = el("g", {}, svg), dots = el("g", {}, svg);
   rows.forEach(function(m){
     var on = best.indexOf(m)>=0, p = {m:m, on:on, x:X(xv(m)), y:Y(m.score)};
-    p.r = on ? 6.5 : 5;
+    p.r = on ? 6.5 : mob ? 4.5 : 5;
     p.c = m.api   // no subscription data: drawn hollow, at the API price
-      ? el("circle", {cx:p.x, cy:p.y, r:p.r-0.75, fill:"#fff", stroke:m.c, "stroke-width":1.5, "class":"pt"}, dots)
-      : el("circle", {cx:p.x, cy:p.y, r:p.r, fill:m.c, stroke:"#fff", "stroke-width":1.5, "fill-opacity":on?1:0.5, "class":"pt"}, dots);
+      ? el("circle", {cx:p.x, cy:p.y, r:p.r-0.75, fill:"#fff", stroke:m.c, "stroke-width":1.5, "class":"pt", "data-f":m.family}, dots)
+      : el("circle", {cx:p.x, cy:p.y, r:p.r, fill:m.c, stroke:"#fff", "stroke-width":1.5, "fill-opacity":on?1:0.5, "class":"pt", "data-f":m.family}, dots);
     pts.push(p);
   });
   // One name per model, level with its smartest point; names that would collide slide apart.
   var top = {}, onF = {};
   pts.forEach(function(p){ var t = top[p.m.family]; if(!t || p.m.score>t.m.score) top[p.m.family] = p; if(p.on) onF[p.m.family] = 1; });
+  plot.innerHTML = ""; plot.appendChild(svg);
+  if(mob) numbered(plot, svg, el("g", {}, svg), top, onF, k, {l:M.l, r:W-M.r, t:M.t, b:H-M.b});
+  else {
   var lh = fs+3, yMin = M.t+5, yMax = H-M.b-2, room = Math.floor((yMax-yMin)/lh)+1;
   var tags = Object.keys(top).map(function(f){ return top[f]; });
   if(tags.length>room) tags = tags.sort(function(a,b){ return b.m.score-a.m.score; }).slice(0, room);
@@ -254,11 +279,15 @@ function scatter(plot, rows, k, opt){
     el("circle", {cx:gx+3, cy:ly[i], r:3, fill:p.m.c}, labels);
     el("text", {x:gx+10, y:ly[i]+fs/3, style:"font-size:"+fs+"px", "class": onF[p.m.family] ? "lb on" : "lb"}, labels).textContent = p.m.family;
   });
-  plot.innerHTML = ""; plot.appendChild(svg);
+  }
   var cur = null;
   function pick(e){
     var r = svg.getBoundingClientRect(), sx = W/r.width, mx = (e.clientX-r.left)*sx, my = (e.clientY-r.top)*sx, near = null, d = 26*26;
-    pts.forEach(function(p){ var dd=(p.x-mx)*(p.x-mx)+(p.y-my)*(p.y-my); if(dd<d){ d=dd; near=p; } });
+    pts.forEach(function(p){
+      var dd = (p.x-mx)*(p.x-mx)+(p.y-my)*(p.y-my);
+      if(p.bx!=null) dd = Math.min(dd, (p.bx-mx)*(p.bx-mx)+(p.by-my)*(p.by-my));   // its number, set aside from the point
+      if(dd<d){ d=dd; near=p; }
+    });
     if(near===cur) return;
     if(cur) cur.c.setAttribute("r", cur.r);
     cur = near;
@@ -266,10 +295,104 @@ function scatter(plot, rows, k, opt){
     near.c.setAttribute("r", 9);
     showTip(plot, near.m, k, near.x/sx, near.y/sx);
   }
+  listen(plot, svg, pick, function(){ if(cur) cur.c.setAttribute("r", cur.r); cur=null; hideTip(plot); });
+  return best;
+}
+
+// Hover shows a card with figures. A finger has no hover: the card stays after a tap until the next tap elsewhere.
+function listen(plot, svg, pick, clear){
   svg.addEventListener("pointermove", pick);
   svg.addEventListener("pointerdown", pick);
-  svg.addEventListener("pointerleave", function(){ if(cur) cur.c.setAttribute("r", cur.r); cur=null; hideTip(plot); });
-  return best;
+  svg.addEventListener("pointerleave", function(e){ if(e.pointerType!=="touch") clear(); });
+  svg.addEventListener("pointercancel", clear);   // the finger turned out to be scrolling the page
+  plot._clear = clear;
+}
+
+// Phones: a number on every model's smartest point and the list of names, scores and prices under the chart.
+function numbered(plot, svg, layer, top, onF, k, box){
+  var tags = Object.keys(top).map(function(f){ return top[f]; }).sort(function(a,b){ return b.m.score-a.m.score || a.x-b.x; });
+  var R = 9, i, j, n;
+  tags.forEach(function(p){ p.bx = p.x; p.by = p.y; });
+  for(n=0;n<80;n++){   // numbers that would overlap push each other apart
+    var moved = false;
+    for(i=0;i<tags.length;i++) for(j=i+1;j<tags.length;j++){
+      var a = tags[i], b = tags[j], dx = b.bx-a.bx, dy = b.by-a.by, dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist >= R*2+1) continue;
+      if(dist < 0.5){ dx = 0.6; dy = 0.8; dist = 1; }
+      var push = (R*2+1.5-Math.min(dist, R*2+1))/2;
+      a.bx -= dx/dist*push; a.by -= dy/dist*push; b.bx += dx/dist*push; b.by += dy/dist*push;
+      moved = true;
+    }
+    tags.forEach(function(p){ p.bx = Math.max(box.l+R, Math.min(box.r-R, p.bx)); p.by = Math.max(box.t+R, Math.min(box.b-R, p.by)); });
+    if(!moved) break;
+  }
+  var key = document.createElement("div");
+  key.className = "cmp-key";
+  tags.forEach(function(p, i){
+    var f = p.m.family, hollow = p.m.api;
+    if(Math.abs(p.bx-p.x)+Math.abs(p.by-p.y) > 3) el("line", {x1:p.x, y1:p.y, x2:p.bx, y2:p.by, stroke:p.m.c, "stroke-width":1, "data-f":f}, layer);
+  });
+  tags.forEach(function(p, i){
+    var f = p.m.family, hollow = p.m.api, g = el("g", {"data-f":f}, layer);
+    el("circle", {cx:p.bx, cy:p.by, r:R, fill:hollow ? "#fff" : p.m.c, stroke:hollow ? p.m.c : "#fff", "stroke-width":1.5}, g);
+    el("text", {x:p.bx, y:p.by+3.8, "text-anchor":"middle", "class":"nm", fill:hollow ? p.m.c : "#fff"}, g).textContent = i+1;
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<i class="'+(hollow ? "o" : "")+'" style="--c:'+p.m.c+'">'+(i+1)+'</i><span><em'+(onF[f] ? ' class="on"' : '')+'>'+esc(f)+'</em><small>'+
+      fmt("score", p.m.score)+" · "+(p.m.sub && !p.m.api && !p.m[k] ? S.nearFree : fmt(k, p.m[k], k==="time"))+'</small></span>';
+    // Tapping a name leaves only that model's line in colour.
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var on = b.getAttribute("aria-pressed")!=="true";
+      [].forEach.call(key.children, function(x){ x.setAttribute("aria-pressed", x===b && on ? "true" : "false"); });
+      [].forEach.call(svg.querySelectorAll("[data-f]"), function(x){ x.style.opacity = on && x.getAttribute("data-f")!==f ? .12 : ""; });
+      if(plot._clear) plot._clear();
+    });
+    key.appendChild(b);
+  });
+  plot.appendChild(key);
+}
+
+// Phones: one flat bar per model, split into its reasoning levels, with the range written out.
+function flatBars(plot, rows, k){
+  rows = rows.filter(function(m){ return m[k]!=null; });
+  if(!rows.length){ empty(plot, S.pickM); return; }
+  var byF = {};
+  rows.forEach(function(m){ (byF[m.family] = byF[m.family] || []).push(m); });
+  var groups = Object.keys(byF).map(function(f){ return {f:f, rows:byF[f].sort(function(a,b){ return a[k]-b[k]; })}; });
+  groups.forEach(function(g){ g.max = g.rows[g.rows.length-1][k]; });
+  groups.sort(function(a,b){ return k==="speed" ? b.max-a.max : a.max-b.max; });
+  var W = plot.clientWidth, rh = 46, H = groups.length*rh+2, top = Math.max.apply(0, groups.map(function(g){ return g.max; }));
+  var X = function(v){ return v/top*W; };
+  var svg = el("svg", {viewBox:"0 0 "+W+" "+H, height:H, role:"img", "aria-label":LABEL[k]});
+  groups.forEach(function(g, i){
+    var y = i*rh, n = g.rows.length, lo = fmt(k, g.rows[0][k], true), hi = fmt(k, g.max, true), prev = 0;
+    g.g = el("g", {"class":"col"}, svg);
+    logo(g.g, 8, y+5, 16, g.rows[0].creator, g.rows[0].c);
+    el("text", {x:23, y:y+18, "class":"fn"}, g.g).textContent = g.f;
+    el("text", {x:W, y:y+18, "text-anchor":"end", "class":"fv"}, g.g).textContent = lo===hi ? hi : lo+" – "+hi;
+    el("rect", {x:0, y:y+26, width:W, height:12, fill:"#f6f6fa"}, g.g);
+    g.rows.forEach(function(m, j){
+      var x = X(prev), w = X(m[k])-x;
+      if(w>0) el("rect", {x:x, y:y+26, width:Math.max(1, w-(j<n-1 ? 1 : 0)), height:12, fill:m.c, "fill-opacity":n>1 ? 0.42+0.58*j/(n-1) : 1}, g.g);
+      prev = m[k];
+    });
+  });
+  plot.innerHTML = ""; plot.appendChild(svg);
+  if(groups.some(function(g){ return g.rows.length>1; })){
+    var p = document.createElement("p"); p.className = "cmp-lv"; p.textContent = S.levels; plot.appendChild(p);
+  }
+  var cur = null;
+  function pick(e){
+    var r = svg.getBoundingClientRect(), mx = (e.clientX-r.left)*W/r.width, g = groups[Math.floor((e.clientY-r.top)*W/r.width/rh)], m = null;
+    if(g) m = g.rows.filter(function(o){ return X(o[k])>=mx; })[0] || g.rows[g.rows.length-1];
+    if(m===cur) return;
+    cur = m;
+    groups.forEach(function(o){ o.g.setAttribute("class", "col"+(g && o!==g ? " dim" : "")); });
+    if(!m) return hideTip(plot);
+    showTip(plot, m, k, X(m[k])*r.width/W, (groups.indexOf(g)*rh+20)*r.width/W);
+  }
+  listen(plot, svg, pick, function(){ cur=null; groups.forEach(function(o){ o.g.setAttribute("class","col"); }); hideTip(plot); });
 }
 
 var ABBR = {"non-reasoning":"N","minimal":"Min","low":"L","medium":"M","default":"D","high":"H","xhigh":"X","max":"Mx","reasoning":"R"};
@@ -344,9 +467,7 @@ function columns(plot, rows, k){
     if(!c) return hideTip(plot);
     showTip(plot, c.m, k, c.cx/sx, c.y/sx);
   }
-  svg.addEventListener("pointermove", pick);
-  svg.addEventListener("pointerdown", pick);
-  svg.addEventListener("pointerleave", function(){ cur=null; bars.forEach(function(o){ o.g.setAttribute("class","col"); }); hideTip(plot); });
+  listen(plot, svg, pick, function(){ cur=null; bars.forEach(function(o){ o.g.setAttribute("class","col"); }); hideTip(plot); });
 }
 
 var dataP = null;
@@ -637,7 +758,9 @@ function initRating(){
     if(b.classList.contains("rt-dl")){
       var busy = b.innerHTML;   // keeps the icon
       b.textContent = S.preparing; b.disabled = true;
-      var plot = value && !value.hidden ? value.querySelector(".cmp-plot svg") : null;
+      var cmp = value && !value.hidden ? value.querySelector(".cmp") : null;
+      // A phone's own drawing leaves the names outside the chart, so the picture is drawn anew at full width.
+      var plot = !cmp ? null : cmp._picture && phone() ? cmp._picture() : cmp.querySelector(".cmp-plot svg");
       var cn = plot && value.querySelector(".cmp-note");   // the open tab's own explanation, not the hover hint
       var desc = plot ? (cn ? cn.textContent : note.textContent) : secLead(chart);
       var be = plot && value.querySelector(".cmp-best");
@@ -649,6 +772,7 @@ function initRating(){
     }
     var g = b.parentNode;
     for(var i=0;i<g.children.length;i++) g.children[i].classList.toggle("on", g.children[i]===b);
+    reveal(b);
     if(b.getAttribute("data-rt")){
       tab = b.getAttribute("data-rt"); tabNote = b.getAttribute("data-note");
       var s = rt.querySelector('.rt-subs[data-for="'+tab+'"] .on');
@@ -698,6 +822,7 @@ function initPlans(){
       }
       var k = Array.prototype.indexOf.call(btns, b);
       for(i=0;i<btns.length;i++){ btns[i].classList.toggle("on", i===k); panels[i].hidden = i!==k; }
+      reveal(b);
       if(dl) dl.hidden = !panels[k].querySelector("table.pl");
     });
   })(boxes[n]);
@@ -722,7 +847,7 @@ function setupCompare(box, d){
     var f = fams[r.family] || (fams[r.family] = {name:r.family, creator:r.creator, c:r.c, best:r});
     if(r.score>f.best.score) f.best = r;
   });
-  var defaults = (d["default"] || []).filter(function(n){ return fams[n]; }), sel = {}, allEff = true, logX = true, pareto = true;
+  var defaults = (d["default"] || []).filter(function(n){ return fams[n]; }), sel = {}, allEff = true, logX = true, pareto = true, setBtn = box.querySelector(".cmp-set");
   defaults.forEach(function(n){ sel[n] = 1; });
   var plot = box.querySelector(".cmp-plot"), note = box.querySelector(".cmp-note"), subs = box.querySelector(".cmp-subs"), bestEl = box.querySelector(".cmp-best");
   var ctl = box.querySelector(".cmp-ctl"), par = box.querySelector(".cmp-par input");
@@ -730,7 +855,7 @@ function setupCompare(box, d){
   var tab = box.querySelector(".cmp-tabs .on").getAttribute("data-tab"), subOf = {}, barOf = {};
   [].forEach.call(box.querySelectorAll(".cmp-tabs [data-k]"), function(b){ barOf[b.getAttribute("data-tab")] = b.getAttribute("data-k"); });
   [].forEach.call(subs.querySelectorAll("button.on"), function(b){ subOf[b.getAttribute("data-for")] = b.getAttribute("data-sub"); });
-  var on = box.querySelector(".cmp-price .on"), price = on ? on.getAttribute("data-price") : "api", tier = "basic", plans = d.subs || {}, tabNote = note.textContent;
+  var on = box.querySelector(".cmp-price .on"), price = on ? on.getAttribute("data-price") : "api", tier = on && on.getAttribute("data-tier") || "basic", plans = d.subs || {}, tabNote = note.textContent;
   var priceEl = box.querySelector(".cmp-price"), tierEl = box.querySelector(".cmp-tier");
 
   // Cost of a task inside a subscription: API cost × the plan's share of the API price.
@@ -740,6 +865,7 @@ function setupCompare(box, d){
       var p = (plans[r.family] || {})[tier], o = {};
       for(var x in r) o[x] = r[x];
       o.sub = true;
+      if(p && p[1]) o.planName = planName(p);
       if(p && p[0]!=null){ o.cost = r.cost*p[0]; o.plan = p[1]; }
       else { o.api = true; o.plan = p ? p[1] : ""; }
       return o;
@@ -763,28 +889,56 @@ function setupCompare(box, d){
         return '<label'+(na ? ' class="na"' : '')+'><input type="checkbox" data-f="'+esc(f.name)+'"'+(sel[f.name]?" checked":"")+'><i style="background:'+f.c+'"></i><em>'+esc(f.name)+'</em><small>'+(na ? S.noFigure : fmt("score", f.best.score))+'</small></label>';
       }).join("")+'</div>';
     }).join("") || '<p class="cmp-empty">'+S.nothing+'</p>';
-    count.textContent = Object.keys(sel).length+S.of+Object.keys(fams).length;
+    counted();
   }
+  function counted(){
+    var t = Object.keys(sel).length+S.of+Object.keys(fams).length, n = setBtn && setBtn.querySelector(".cmp-n");
+    count.textContent = t; if(n) n.textContent = t;
+  }
+  function paint(target, mob){
+    var sub = subOf[tab] || barOf[tab], vis = priced(visible());
+    if(sub) return (mob ? flatBars : columns)(target, vis, sub);
+    return scatter(target, vis, tab, {log:logX, pareto:pareto, mob:mob, label: tab==="cost" && price==="sub" ? S.subCost : null});
+  }
+  // The chart as on a wide screen, for the downloaded picture.
+  box._picture = function(){
+    var host = document.createElement("div");
+    host.className = "cmp-plot"; host.style.cssText = "position:absolute;left:-9999px;top:0;width:960px";
+    box.appendChild(host); paint(host, false);
+    var svg = host.querySelector("svg");
+    box.removeChild(host);
+    return svg;
+  };
   function draw(){
-    var sub = subOf[tab] || barOf[tab], bars = !!sub;
+    var sub = subOf[tab] || barOf[tab], bars = !!sub, mob = phone();
+    box.classList.toggle("mob", mob);
     [].forEach.call(subs.children, function(b){ b.hidden = b.getAttribute("data-for")!==tab; });
     subs.hidden = !subOf[tab];
     if(ctl) ctl.hidden = bars;
     if(priceEl) priceEl.hidden = tab!=="cost";
     if(tierEl) tierEl.hidden = tab!=="cost" || price!=="sub";
-    note.textContent = tab==="cost" && price==="sub" ? note.getAttribute("data-sub-note") : tabNote;
+    note.textContent = tab==="cost" && price==="sub" ? subNote() : tabNote;
     if(bestEl) bestEl.innerHTML = "";
-    var vis = priced(visible());
-    if(bars) return columns(plot, vis, sub);
-    var best = scatter(plot, vis, tab, {log:logX, pareto:pareto, label: tab==="cost" && price==="sub" ? S.subCost : null});
+    var best = paint(plot, mob);
+    if(bars) return;
     // The models on the frontier, cheapest first: easier to read than the crowded chart.
     if(bestEl && pareto && best.length) bestEl.innerHTML = S.bestCost + best.filter(function(m, i){
       return best.map(function(x){ return x.family; }).indexOf(m.family)===i;
     }).map(function(m){ return "<b>"+esc(m.family)+"</b>"; }).join(" \u2192 ");
   }
+  // Which plans the prices are for: at $500 a maker without such a plan is shown at its dearest one.
+  function subNote(){
+    var seen = [], vol = tier!=="basic" && note.getAttribute("data-vol-note");
+    visible().forEach(function(r){
+      var p = (plans[r.family] || {})[tier], n = p && p[0]!=null && p[1] ? planName(p) : null;
+      if(n && seen.indexOf(n)<0) seen.push(n);
+    });
+    return note.getAttribute("data-sub-note")+(seen.length ? " "+S.used+seen.join(", ")+"." : "")+(vol ? " "+vol : "");
+  }
   box.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("button") : null;
     if(!b) return;
+    if(b===setBtn) return b.setAttribute("aria-expanded", String(box.classList.toggle("open")));
     if(b.getAttribute("data-q")){
       sel = {};
       if(b.getAttribute("data-q")==="top") defaults.forEach(function(n){ sel[n] = 1; });
@@ -796,24 +950,27 @@ function setupCompare(box, d){
       var c = group.children[i];
       if(!fr || c.getAttribute("data-for")===fr) c.classList.toggle("on", c===b);
     }
+    reveal(b);
     if(b.getAttribute("data-tab")){ tab = b.getAttribute("data-tab"); tabNote = b.getAttribute("data-note"); }
     if(b.getAttribute("data-sub")) subOf[b.getAttribute("data-for")] = b.getAttribute("data-sub");
     if(b.getAttribute("data-tab") || b.getAttribute("data-sub")) renderList();
     if(b.getAttribute("data-price")) price = b.getAttribute("data-price");
     if(b.getAttribute("data-tier")) tier = b.getAttribute("data-tier");
-    if(b.getAttribute("data-scale")) logX = b.getAttribute("data-scale")==="log";
     draw();
   });
   list.addEventListener("change", function(e){
     var n = e.target.getAttribute("data-f");
     if(n==null) return;
     if(e.target.checked) sel[n] = 1; else delete sel[n];
-    count.textContent = Object.keys(sel).length+S.of+Object.keys(fams).length;
+    counted();
     draw();
   });
   q.addEventListener("input", renderList);
   eff.addEventListener("change", function(){ allEff = eff.checked; draw(); });
   if(par) par.addEventListener("change", function(){ pareto = par.checked; draw(); });
+  var lin = box.querySelector(".cmp-lin input");   // the scale is logarithmic unless this is ticked
+  if(lin){ lin.checked = false; lin.addEventListener("change", function(){ logX = !lin.checked; draw(); }); }
+  document.addEventListener("pointerdown", function(e){ if(plot._clear && !plot.contains(e.target)) plot._clear(); });
   var w = plot.clientWidth, t;
   window.addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(function(){ if(plot.clientWidth!==w){ w=plot.clientWidth; draw(); } }, 150); });
   renderList();
