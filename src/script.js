@@ -78,7 +78,9 @@ function readI18n(){
 }
 readI18n();
 var LABEL = S;
-var EFF = ["non-reasoning","minimal","low","medium","default","high","xhigh","max"];
+var EFF = ["non-reasoning","minimal","low","medium","default","high","xhigh","max","persistent"];
+// Place of a level on its model's line. A level this list has not met yet goes to the end, not before "low".
+function effortOrder(e){ var i = EFF.indexOf(e); return i>=0 || !e ? i : EFF.length; }
 
 // Phones get their own drawing of the comparison: names go under the chart, bars lie flat.
 function phone(){ return window.matchMedia ? window.matchMedia("(max-width:600px)").matches : window.innerWidth<=600; }
@@ -259,7 +261,7 @@ function scatter(plot, rows, k, opt){
   });
   // One name per model, level with its smartest point; names that would collide slide apart.
   var top = {}, onF = {};
-  pts.forEach(function(p){ var t = top[p.m.family]; if(!t || p.m.score>t.m.score) top[p.m.family] = p; if(p.on) onF[p.m.family] = 1; });
+  pts.forEach(function(p){ var t = top[p.m.family]; if(!t || p.m.score>t.m.score || (p.m.score===t.m.score && p.x<t.x)) top[p.m.family] = p; if(p.on) onF[p.m.family] = 1; });
   plot.innerHTML = ""; plot.appendChild(svg);
   if(mob) numbered(plot, svg, el("g", {}, svg), top, onF, k, {l:M.l, r:W-M.r, t:M.t, b:H-M.b});
   else {
@@ -395,7 +397,7 @@ function flatBars(plot, rows, k){
   listen(plot, svg, pick, function(){ cur=null; groups.forEach(function(o){ o.g.setAttribute("class","col"); }); hideTip(plot); });
 }
 
-var ABBR = {"non-reasoning":"N","minimal":"Min","low":"L","medium":"M","default":"D","high":"H","xhigh":"X","max":"Mx","reasoning":"R"};
+var ABBR = {"non-reasoning":"N","minimal":"Min","low":"L","medium":"M","default":"D","high":"H","xhigh":"X","max":"Mx","persistent":"P","reasoning":"R"};
 function abbr(e){ return e ? (ABBR[e] || e.slice(0,3)) : ""; }
 
 // Two balanced lines for a group caption.
@@ -841,11 +843,11 @@ function setupCompare(box, d){
   var colors = {}; try { colors = JSON.parse(box.getAttribute("data-colors")); } catch(e){}
   function colorOf(creator){ var k = creator.toLowerCase(); for(var n in colors) if(k.indexOf(n)>=0) return colors[n]; return "#9a9aa6"; }
   LOGOS = d.logos || {};
-  var rows = (d.variants || []).map(function(v){ v.c = colorOf(v.creator); v.eo = EFF.indexOf(v.effort); return v; });
+  var rows = (d.variants || []).map(function(v){ v.c = colorOf(v.creator); v.eo = effortOrder(v.effort); return v; });
   var fams = {};
   rows.forEach(function(r){
     var f = fams[r.family] || (fams[r.family] = {name:r.family, creator:r.creator, c:r.c, best:r});
-    if(r.score>f.best.score) f.best = r;
+    if(r.score>f.best.score || (r.score===f.best.score && r.eo<f.best.eo)) f.best = r;   // equal scores: the lower level
   });
   var defaults = (d["default"] || []).filter(function(n){ return fams[n]; }), sel = {}, allEff = true, logX = true, pareto = true, setBtn = box.querySelector(".cmp-set");
   defaults.forEach(function(n){ sel[n] = 1; });
